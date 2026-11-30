@@ -82,7 +82,12 @@ if (BUILD_EXAMPLES OR BUILD_TOOLS)
         GIT_REPOSITORY https://github.com/argtable/argtable3.git
         GIT_TAG v3.2.2.f25c624
     )
-    
+
+    # argtable3 declares CMake 3.0 compatibility, which CMake 4 no longer supports.
+    if (NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM OR CMAKE_POLICY_VERSION_MINIMUM VERSION_LESS 3.5)
+        set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+    endif()
+
     FetchContent_MakeAvailable(argtable3)
 endif()
 
