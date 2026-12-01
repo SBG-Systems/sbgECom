@@ -38,6 +38,8 @@
 # Third party
 import crcmod
 
+_CRC16_FUN = crcmod.mkCrcFun(0x11021, initCrc=0)
+
 class SbgCrc:
 
 	@staticmethod
@@ -51,5 +53,4 @@ class SbgCrc:
 		Return:
 			int:							The computed CRC.
 		"""
-		crc = crcmod.mkCrcFun(0x11021, initCrc=0)
-		return crc(buffer)
+		return _CRC16_FUN(buffer)

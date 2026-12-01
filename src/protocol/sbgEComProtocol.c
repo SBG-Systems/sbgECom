@@ -12,6 +12,11 @@
 //----------------------------------------------------------------------//
 
 /*!
+ * Reception time-out, in milliseconds.
+ */
+#define SBG_ECOM_PROTOCOL_RX_TIMEOUT_MS                     (10000)
+
+/*!
  * Delay before another send attempt when sending a large payload, in milliseconds.
  */
 #define SBG_ECOM_PROTOCOL_EXT_SEND_DELAY                    (50)
@@ -97,11 +102,77 @@ static void sbgEComProtocolRead(SbgEComProtocol *pProtocol)
 
         errorCode = sbgInterfaceRead(pProtocol->pLinkedInterface, &pProtocol->rxBuffer[pProtocol->rxBufferSize], &nrBytesRead, sizeof(pProtocol->rxBuffer) - pProtocol->rxBufferSize);
 
-        if (errorCode == SBG_NO_ERROR)
+        if ((errorCode == SBG_NO_ERROR) && (nrBytesRead != 0))
         {
             pProtocol->rxBufferSize += nrBytesRead;
+
+            pProtocol->lastRxTimestampMs = sbgGetTime();
         }
     }
+}
+
+/*!
+ * Get a transfer ID for the next large send.
+ *
+ * This function returns a different ID every time it's called.
+ *
+ * \param[in]   pProtocol                   Protocol.
+ * \return                                  Transfer ID of the next large send.
+ */
+static SbgErrorCode sbgEComProtocolGetTxId(SbgEComProtocol *pProtocol)
+{
+    uint8_t                              transferId;
+
+    assert(pProtocol);
+    assert((pProtocol->nextLargeTxId & 0xf0) == 0);
+
+    transferId = pProtocol->nextLargeTxId;
+    pProtocol->nextLargeTxId = (pProtocol->nextLargeTxId + 1) & 0xf0;
+
+    return transferId;
+}
+
+/*!
+ * Check if a large transfer is in progress.
+ *
+ * \param[in]   pProtocol                   Protocol.
+ * \return                                  True if a large transfer is in progress.
+ */
+static bool sbgEComProtocolLargeTransferInProgress(const SbgEComProtocol *pProtocol)
+{
+    assert(pProtocol);
+
+    return pProtocol->pLargeBuffer;
+}
+
+/*!
+ * Reset The large transfer member variables of a protocol.
+ *
+ * \param[in]   pProtocol                   Protocol.
+ */
+static void sbgEComProtocolResetLargeTransfer(SbgEComProtocol *pProtocol)
+{
+    assert(pProtocol);
+
+    pProtocol->pLargeBuffer     = NULL;
+    pProtocol->largeBufferSize  = 0;
+    pProtocol->transferId       = 0;
+    pProtocol->pageIndex        = 0;
+    pProtocol->nrPages          = 0;
+}
+
+/*!
+ * Clear any large transfer in progress.
+ *
+ * \param[in]   pProtocol                   Protocol.
+ */
+static void sbgEComProtocolClearLargeTransfer(SbgEComProtocol *pProtocol)
+{
+    assert(pProtocol);
+
+    free(pProtocol->pLargeBuffer);
+
+    sbgEComProtocolResetLargeTransfer(pProtocol);
 }
 
 /*!
@@ -383,11 +454,24 @@ static SbgErrorCode sbgEComProtocolFindFrame(SbgEComProtocol *pProtocol, uint8_t
             }
             else if (errorCode == SBG_NOT_READY)
             {
-                //
-                // There may be a valid frame at the parse offset, but it's not complete.
-                // Have all preceding bytes discarded on the next read.
-                //
-                pProtocol->discardSize = offset;
+                if ((sbgGetTime() - pProtocol->lastRxTimestampMs) <= SBG_ECOM_PROTOCOL_RX_TIMEOUT_MS)
+                {
+                    //
+                    // There may be a valid frame at the parse offset, but it's not complete.
+                    // Have all preceding bytes discarded on the next read.
+                    //
+                    pProtocol->discardSize = offset;
+                }
+                else
+                {
+                    SBG_LOG_ERROR(SBG_TIME_OUT, "time-out waiting for frame data");
+
+                    pProtocol->rxBufferSize = 0;
+                    pProtocol->discardSize  = 0;
+
+                    sbgEComProtocolClearLargeTransfer(pProtocol);
+                }
+
                 break;
             }
             else
@@ -551,70 +635,6 @@ static SbgErrorCode sbgEComProtocolSendExtendedFrame(SbgEComProtocol *pProtocol,
     }
 
     return errorCode;
-}
-
-/*!
- * Get a transfer ID for the next large send.
- *
- * This function returns a different ID every time it's called.
- *
- * \param[in]   pProtocol                   Protocol.
- * \return                                  Transfer ID of the next large send.
- */
-static SbgErrorCode sbgEComProtocolGetTxId(SbgEComProtocol *pProtocol)
-{
-    uint8_t                              transferId;
-
-    assert(pProtocol);
-    assert((pProtocol->nextLargeTxId & 0xf0) == 0);
-
-    transferId = pProtocol->nextLargeTxId;
-    pProtocol->nextLargeTxId = (pProtocol->nextLargeTxId + 1) & 0xf0;
-
-    return transferId;
-}
-
-/*!
- * Check if a large transfer is in progress.
- *
- * \param[in]   pProtocol                   Protocol.
- * \return                                  True if a large transfer is in progress.
- */
-static bool sbgEComProtocolLargeTransferInProgress(const SbgEComProtocol *pProtocol)
-{
-    assert(pProtocol);
-
-    return pProtocol->pLargeBuffer;
-}
-
-/*!
- * Reset The large transfer member variables of a protocol.
- *
- * \param[in]   pProtocol                   Protocol.
- */
-static void sbgEComProtocolResetLargeTransfer(SbgEComProtocol *pProtocol)
-{
-    assert(pProtocol);
-
-    pProtocol->pLargeBuffer     = NULL;
-    pProtocol->largeBufferSize  = 0;
-    pProtocol->transferId       = 0;
-    pProtocol->pageIndex        = 0;
-    pProtocol->nrPages          = 0;
-}
-
-/*!
- * Clear any large transfer in progress.
- *
- * \param[in]   pProtocol                   Protocol.
- */
-static void sbgEComProtocolClearLargeTransfer(SbgEComProtocol *pProtocol)
-{
-    assert(pProtocol);
-
-    free(pProtocol->pLargeBuffer);
-
-    sbgEComProtocolResetLargeTransfer(pProtocol);
 }
 
 /*!

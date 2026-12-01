@@ -23,6 +23,7 @@
 #include <loggerEntry/loggerEntryDvl.h>
 #include <loggerEntry/loggerEntryEkf.h>
 #include <loggerEntry/loggerEntryEkfRotAccel.h>
+#include <loggerEntry/loggerEntryEkfWaterData.h>
 #include <loggerEntry/loggerEntryEvent.h>
 #include <loggerEntry/loggerEntryGeneral.h>
 #include <loggerEntry/loggerEntryGnss.h>
@@ -77,6 +78,7 @@ void CLoggerApp::createLogger(const CLoggerSettings &settings)
 	m_manager->registerLog<sbg::CLoggerEntryEkfRotAccelNed>();
 	m_manager->registerLog<sbg::CLoggerEntryEkfAirData>();
 	m_manager->registerLog<sbg::CLoggerEntryEkfStatus>();
+	m_manager->registerLog<sbg::CLoggerEntryEkfWaterData>();
 
 	//
 	// Register event in/out logs
@@ -97,6 +99,7 @@ void CLoggerApp::createLogger(const CLoggerSettings &settings)
 	m_manager->registerLog<sbg::CLoggerEntryDiag>();
 	m_manager->registerLog<sbg::CLoggerEntryPtpStatus>();
 	m_manager->registerLog<sbg::CLoggerEntryRtcmRaw>();
+	m_manager->registerLog<sbg::CLoggerEntryRestApiAction>();
 
 	//
 	// Register GNSS 1 logs

@@ -10,19 +10,21 @@ This support allows for straightforward data exchange and system interoperabilit
 The following list, provides a quick overview of all available logs for this message class.  
 It briefly describe which parameters are contained in each output log.
 
-| Name (MSG ID)                                                                | Description                                                                    |
-|------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| [SBG_ECOM_THIRD_PARTY_TSS1 (00)](#SBG_ECOM_THIRD_PARTY_TSS1)                 | Latitude, Longitude, Altitude, Quality indicator                               |
-| [SBG_ECOM_THIRD_PARTY_KVH (01)](#SBG_ECOM_THIRD_PARTY_KVH)                   | KVH Roll, Pitch, and Heading output                                            |
-| [SBG_ECOM_THIRD_PARTY_PD0 (02)](#SBG_ECOM_THIRD_PARTY_PD0)                   | Teledyne RDI PD0 message                                                       |
-| [SBG_ECOM_THIRD_PARTY_SIMRAD_1000 (03)](#SBG_ECOM_THIRD_PARTY_SIMRAD_1000)   | Konsberg EM1000 proprietary frame that outputs Roll, Pitch, and Heading        |
-| [SBG_ECOM_THIRD_PARTY_SIMRAD_3000 (04)](#SBG_ECOM_THIRD_PARTY_SIMRAD_3000)   | Konsberg EM3000 proprietary frame that outputs Roll, Pitch, and Heading        |
-| [SBG_ECOM_THIRD_PARTY_SEAPATH_B26 (05)](#SBG_ECOM_THIRD_PARTY_SEAPATH_B26)   | Konsberg Seapath Binary Log 26 used for MBES FM mode                           |
-| [SBG_ECOM_THIRD_PARTY_DOLOG_HRP (06)](#SBG_ECOM_THIRD_PARTY_DOLOG_HRP)       | DOLOG Heading, Roll, Pitch, and HRP rates                                      |
-| [SBG_ECOM_THIRD_PARTY_AHRS_500 (07)](#SBG_ECOM_THIRD_PARTY_AHRS_500)         | Crossbow AHRS-500 attitude, rate, acceleration, and status                     |
-| [SBG_ECOM_THIRD_PARTY_ADA_01 (08)](#SBG_ECOM_THIRD_PARTY_ADA_01)             | ADA-specific Data Packet with IMU/INS/Status data                              |
-| [SBG_ECOM_THIRD_PARTY_AT_ITINS (09)](#SBG_ECOM_THIRD_PARTY_AT_ITINS)         | Cobham AVIATOR UAV 200 AT command                                              |
-| [SBG_ECOM_THIRD_PARTY_KONGSBERG_MB (10)](#SBG_ECOM_THIRD_PARTY_KONGSBERG_MB) | Kongsberg multi-beam binary aiding log                                         |
+| Name (MSG ID)                                                                        | Description                                                                    |
+|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| [SBG_ECOM_THIRD_PARTY_TSS1 (00)](#SBG_ECOM_THIRD_PARTY_TSS1)                         | Latitude, Longitude, Altitude, Quality indicator                               |
+| [SBG_ECOM_THIRD_PARTY_KVH (01)](#SBG_ECOM_THIRD_PARTY_KVH)                           | KVH Roll, Pitch, and Heading output                                            |
+| [SBG_ECOM_THIRD_PARTY_PD0 (02)](#SBG_ECOM_THIRD_PARTY_PD0)                           | Teledyne RDI PD0 message                                                       |
+| [SBG_ECOM_THIRD_PARTY_SIMRAD_1000 (03)](#SBG_ECOM_THIRD_PARTY_SIMRAD_1000)           | Konsberg EM1000 proprietary frame that outputs Roll, Pitch, and Heading        |
+| [SBG_ECOM_THIRD_PARTY_SIMRAD_3000 (04)](#SBG_ECOM_THIRD_PARTY_SIMRAD_3000)           | Konsberg EM3000 proprietary frame that outputs Roll, Pitch, and Heading        |
+| [SBG_ECOM_THIRD_PARTY_SEAPATH_B26 (05)](#SBG_ECOM_THIRD_PARTY_SEAPATH_B26)           | Konsberg Seapath Binary Log 26 used for MBES FM mode                           |
+| [SBG_ECOM_THIRD_PARTY_DOLOG_HRP (06)](#SBG_ECOM_THIRD_PARTY_DOLOG_HRP)               | DOLOG Heading, Roll, Pitch, and HRP rates                                      |
+| [SBG_ECOM_THIRD_PARTY_AHRS_500 (07)](#SBG_ECOM_THIRD_PARTY_AHRS_500)                 | Crossbow AHRS-500 attitude, rate, acceleration, and status                     |
+| [SBG_ECOM_THIRD_PARTY_ADA_01 (08)](#SBG_ECOM_THIRD_PARTY_ADA_01)                     | ADA-specific Data Packet with IMU/INS/Status data                              |
+| [SBG_ECOM_THIRD_PARTY_AT_ITINS (09)](#SBG_ECOM_THIRD_PARTY_AT_ITINS)                 | Cobham AVIATOR UAV 200 AT command                                              |
+| [SBG_ECOM_THIRD_PARTY_KONGSBERG_MB (10)](#SBG_ECOM_THIRD_PARTY_KONGSBERG_MB)         | Kongsberg multi-beam binary aiding log                                         |
+| [SBG_ECOM_THIRD_PARTY_UDB10S (11)](#SBG_ECOM_THIRD_PARTY_UDB10S)                     | UDB 10S proprietary frame                                                      |
+| [SBG_ECOM_THIRD_PARTY_UDB100S (12)](#SBG_ECOM_THIRD_PARTY_UDB100S)                   | UDB 100S proprietary frame                                                     |
 
 ---
 
@@ -584,3 +586,150 @@ A bit set to `1` indicates the following:
 
 > [!NOTE]
 > Validity thresholds for each parameter can be configured by the user in the device settings.
+
+## SBG_ECOM_THIRD_PARTY_UDB10S (11) {#SBG_ECOM_THIRD_PARTY_UDB10S}
+
+The `SBG_ECOM_THIRD_PARTY_UDB10S` message is a proprietary binary log. It provides time, attitude, position, accuracy, GPS, LOG and current information.
+
+All multi-byte fields in this log are stored in **Big Endian** format (MSB first). Signed data uses the 2's complement representation.
+Heading, roll, pitch, latitude, longitude and speeds are referred to the CRP, except Front LOG speed.
+
+### Message Structure
+
+- **Message Name (ID):** `SBG_ECOM_THIRD_PARTY_UDB10S (11)`
+- **Compatibility:** Heave capable products
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-X.X-blue) ![HPINS](https://img.shields.io/badge/HPINS-X.X-blue)
+- **Total Size:** 78 bytes
+
+| Field               | Description                                                          | Resolution           | Unit   | Format | Size | Offset |
+|---------------------|--------------------------------------------------------------------- |----------------------|--------|--------|------|--------|
+| Header #1           | First header byte, always `0x5A`                                     | -                    | -      | uint8  | 1    | 0      |
+| Header #2           | Second header byte, always `0xA5`                                    | -                    | -      | uint8  | 1    | 1      |
+| Size                | Packet size, always `0x48` (72)                                      | -                    | -      | uint8  | 1    | 2      |
+| Sentence ID         | Sentence identifier, always `0x02`                                   | -                    | -      | uint8  | 1    | 3      |
+| Status 1            | Failure level, mode and validity (see [Status 1](#udb-status1)) | -                    | -      | uint8  | 1    | 4      |
+| Status 2            | GPS, LOG and simulation flags (see [Status 2](#udb-status2))    | -                    | -      | uint8  | 1    | 5      |
+| Reserved            | Always `0x00`                                                        | -                    | -      | uint8  | 1    | 6      |
+| DOY                 | Day of year, UTC [1 to 366]                                          | 1                    | Day    | uint16 | 2    | 7      |
+| GPS Time            | Seconds since the beginning of the UTC day [0 to 86400]              | 1E-02                | s      | uint24 | 3    | 9      |
+| GPS HDOP            | Combined multi-constellation HDOP [0 to 6553.4], see notes           | 1/10                 | -      | uint16 | 2    | 12     |
+| Heading             | True heading [0 to 359.99]                                           | 180/32768            | °      | uint16 | 2    | 14     |
+| Roll                | Roll angle [-90 to 89.99]                                            | 90/32768             | °      | int16  | 2    | 16     |
+| Pitch               | Pitch angle [-90 to 89.99]                                           | 90/32768             | °      | int16  | 2    | 18     |
+| Rate of Turn        | Yaw rate [-1 to 0.99]                                                | 1/32768              | rad/s  | int16  | 2    | 20     |
+| Rate of Roll        | Roll rate [-1 to 0.99]                                               | 1/32768              | rad/s  | int16  | 2    | 22     |
+| Rate of Pitch       | Pitch rate [-1 to 0.99]                                              | 1/32768              | rad/s  | int16  | 2    | 24     |
+| Latitude            | INS latitude [-90 to 89.99]                                          | 90/2147483648        | °      | int32  | 4    | 26     |
+| Longitude           | INS longitude [-180 to 179.99]                                       | 180/2147483648       | °      | int32  | 4    | 30     |
+| Heave               | Heave                                                                | 0.02                 | m      | int16  | 2    | 34     |
+| Latitude Accuracy   | 1-sigma north position error [0 to 20 001 599.99], see notes         | 4.65698540210723E-03 | m      | uint32 | 4    | 36     |
+| Longitude Accuracy  | 1-sigma east position error [0 to 20 001 599.99], see notes          | 4.65698540210723E-03 | m      | uint32 | 4    | 40     |
+| Position Correlation| Latitude/longitude error correlation [-1 to 0.99], see notes         | 2/65536              | -      | int16  | 2    | 44     |
+| GPS Latitude        | GPS latitude [-90 to 89.99]                                          | 90/2147483648        | °      | int32  | 4    | 46     |
+| GPS Longitude       | GPS longitude [-180 to 179.99]                                       | 180/2147483648       | °      | int32  | 4    | 50     |
+| North Speed         | North velocity                                                       | 2E-03                | m/s    | int16  | 2    | 54     |
+| East Speed          | East velocity                                                        | 2E-03                | m/s    | int16  | 2    | 56     |
+| Down Speed          | Down velocity                                                        | 2E-03                | m/s    | int16  | 2    | 58     |
+| Front LOG Speed     | Speed through water from the speed log, see notes                    | 2E-03                | m/s    | int16  | 2    | 60     |
+| Course Made Good    | Course made good [0 to 359.99]                                       | 360/65536            | °      | uint16 | 2    | 62     |
+| Speed Over Ground   | Speed over ground                                                    | 2E-03                | m/s    | int16  | 2    | 64     |
+| Current Set         | Current direction [0 to 359.99]                                      | 360/65536            | °      | uint16 | 2    | 66     |
+| Current Drift       | Current speed                                                        | 2E-03                | m/s    | int16  | 2    | 68     |
+| Reserved            | Always `0x00`                                                        | -                    | -      | uint8  | 6    | 70     |
+| Checksum            | Byte sum, see note below                                             | -                    | -      | uint8  | 1    | 76     |
+| Footer              | Packet footer, always `0xAA`                                         | -                    | -      | uint8  | 1    | 77     |
+
+### Status 1 {#udb-status1}
+
+| Bit Position | Value | Description                                  |
+|--------------|-------|----------------------------------------------|
+| 0 - 2        |  000  | No failure                                   |
+| 0 - 2        |  001  | Fix not given: algorithm cannot start        |
+| 0 - 2        |  100  | Level 1: non-recoverable failure             |
+| 0 - 2        |  010  | Level 2: recoverable failure                 |
+| 0 - 2        |  011  | Level 3: failure, output data not valid      |
+| 0 - 2        |  111  | Level 4: failure, no data valid              |
+| 3 - 4        |  00   | Navigation - sea                             |
+| 3 - 4        |  01   | Navigation - quay                            |
+| 3 - 4        |  10   | Alignment                                    |
+| 3 - 4        |  11   | Maintenance                                  |
+| 5 - 6        |  00   | Output data valid                            |
+| 5 - 6        |  01   | Output data degraded                         |
+| 5 - 6        |  10   | Output data not valid                        |
+| 7            |  -    | Reserved                                     |
+
+### Status 2 {#udb-status2}
+
+| Bit Position  | Value 0                    | Value 1                       |
+|---------------|----------------------------|-------------------------------|
+| 0             | GPS time valid             | GPS time not valid            |
+| 1             | GPS position valid         | GPS position not valid        |
+| 2             | Spare                      | Spare                         |
+| 3             | LOG speed valid            | LOG speed not valid           |
+| 4             | Output data valid          | Output data not valid         |
+| 5             | Spare                      | Spare                         |
+| 6             | Simulation mode not active | Simulation mode active        |
+| 7             | Spare                      | Spare                         |
+
+> [!NOTE]
+> Bits 0 and 1 report the GNSS receiver input, not the navigation solution: the navigation output validity is given by bit 4.
+> Bit 3 cleared means a speed log input is present and fresh; it does not mean the navigation filter uses it as an aiding.
+
+### Notes
+
+- The `Size` field (`0x48` = 72) equals the total frame length (78 bytes) minus 6. Use it as a consistency check only; the frame length is fixed by the Sentence ID.
+- The checksum is the 8-bit sum (modulo 256) of bytes from offset 2 to offset 75 (both included).
+- Despite its name, `GPS Time` is referenced to UTC, like `DOY`: the GPS-UTC leap-second offset is applied.
+- `Latitude Accuracy`, `Longitude Accuracy` and `Position Correlation` together define the horizontal position error ellipse.
+- `GPS HDOP`, `Latitude Accuracy`, `Longitude Accuracy` and `Position Correlation` are never set to zero when no estimate is available, since zero would read as a perfect solution.
+  Their maximum raw value means *not available* instead: `0xFFFF` for HDOP, `0xFFFFFFFF` for each accuracy and `0x7FFF` for the correlation.
+  These values are sent during alignment, initialisation and whenever Status 1 or Status 2 flags the output data as not valid.
+- `Front LOG Speed` is the longitudinal speed through water as received from the speed log, negative when moving astern. It is not referred to the CRP.
+  It is valid only when Status 2 bit 3 is `0`, and is set to `0` when no speed log is connected.
+
+## SBG_ECOM_THIRD_PARTY_UDB100S (12) {#SBG_ECOM_THIRD_PARTY_UDB100S}
+
+The `SBG_ECOM_THIRD_PARTY_UDB100S` message is a proprietary binary log. It provides attitude, rates, velocity and acceleration.
+
+All multi-byte fields in this log are stored in **Big Endian** format (MSB first). Signed data uses the 2's complement representation.
+Heading, roll, pitch and speeds are referred to the CRP.
+
+### Message Structure
+
+- **Message Name (ID):** `SBG_ECOM_THIRD_PARTY_UDB100S (12)`
+- **Compatibility:** INS capable products
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-X.X-blue) ![HPINS](https://img.shields.io/badge/HPINS-X.X-blue)
+- **Total Size:** 32 bytes
+
+| Field              | Description                                                          | Resolution     | Unit   | Format | Size | Offset |
+|--------------------|----------------------------------------------------------------------|----------------|--------|--------|------|--------|
+| Header #1          | First header byte, always `0x5A`                                     | -              | -      | uint8  | 1    | 0      |
+| Header #2          | Second header byte, always `0xA5`                                    | -              | -      | uint8  | 1    | 1      |
+| Size               | Packet size, always `0x1A` (26)                                      | -              | -      | uint8  | 1    | 2      |
+| Sentence ID        | Sentence identifier, always `0x01`                                   | -              | -      | uint8  | 1    | 3      |
+| Status 1           | Failure level, mode and validity (see [Status 1](#udb-status1)) | -              | -      | uint8  | 1    | 4      |
+| Status 2           | GPS, LOG and simulation flags (see [Status 2](#udb-status2))    | -              | -      | uint8  | 1    | 5      |
+| Heading            | True heading [0 to 359.99]                                           | 180/32768      | °      | uint16 | 2    | 6      |
+| Roll               | Roll angle [-90 to 89.99]                                            | 90/32768       | °      | int16  | 2    | 8      |
+| Pitch              | Pitch angle [-90 to 89.99]                                           | 90/32768       | °      | int16  | 2    | 10     |
+| Rate of Turn       | Yaw rate [-1 to 0.99]                                                | 1/32768        | rad/s  | int16  | 2    | 12     |
+| Rate of Roll       | Roll rate [-1 to 0.99]                                               | 1/32768        | rad/s  | int16  | 2    | 14     |
+| Rate of Pitch      | Pitch rate [-1 to 0.99]                                              | 1/32768        | rad/s  | int16  | 2    | 16     |
+| North Speed        | North velocity                                                       | 2E-03          | m/s    | int16  | 2    | 18     |
+| East Speed         | East velocity                                                        | 2E-03          | m/s    | int16  | 2    | 20     |
+| Down Speed         | Down velocity                                                        | 2E-03          | m/s    | int16  | 2    | 22     |
+| North Acceleration | North acceleration                                                   | 2E-03          | m/s²   | int16  | 2    | 24     |
+| East Acceleration  | East acceleration                                                    | 2E-03          | m/s²   | int16  | 2    | 26     |
+| Down Acceleration  | Down acceleration, gravity-compensated (gravity removed)             | 2E-03          | m/s²   | int16  | 2    | 28     |
+| Checksum           | Byte sum, see note below                                             | -              | -      | uint8  | 1    | 30     |
+| Footer             | Packet footer, always `0xAA`                                         | -              | -      | uint8  | 1    | 31     |
+
+### Status 1 / Status 2
+
+Identical to the [UDB10S Status 1](#udb-status1) and [Status 2](#udb-status2) definitions.
+
+### Notes
+
+- The `Size` field (`0x1A` = 26) equals the total frame length (32 bytes) minus 6. Use it as a consistency check only; the frame length is fixed by the Sentence ID.
+- The checksum is the 8-bit sum (modulo 256) of bytes from offset 2 to offset 29 (both included).
+

@@ -13,19 +13,21 @@
 #include "sbgEComLogDvl.h"
 #include "sbgEComLogEkf.h"
 #include "sbgEComLogEkfRotAccel.h"
+#include "sbgEComLogEkfStatus.h"
+#include "sbgEComLogEkfWaterData.h"
 #include "sbgEComLogEvent.h"
 #include "sbgEComLogGnssDop.h"
 #include "sbgEComLogGnssHdt.h"
 #include "sbgEComLogGnssPos.h"
 #include "sbgEComLogGnssVel.h"
 #include "sbgEComLogImu.h"
-#include "sbgEComLogEkfStatus.h"
 #include "sbgEComLogMag.h"
 #include "sbgEComLogMagCalib.h"
 #include "sbgEComLogOdometer.h"
 #include "sbgEComLogPosition.h"
 #include "sbgEComLogPtp.h"
 #include "sbgEComLogRawData.h"
+#include "sbgEComLogRestApiAction.h"
 #include "sbgEComLogSat.h"
 #include "sbgEComLogSessionInfo.h"
 #include "sbgEComLogShipMotion.h"
@@ -176,11 +178,17 @@ SbgErrorCode sbgEComLogParse(SbgEComClass msgClass, SbgEComMsgId msgId, const vo
         case SBG_ECOM_LOG_EKF_AIR_DATA:
             errorCode = sbgEComLogEkfAirDataReadFromStream(&pLogData->ekfAirData, &inputStream);
             break;
+        case SBG_ECOM_LOG_EKF_WATER_DATA:
+            errorCode = sbgEComLogEkfWaterDataReadFromStream(&pLogData->ekfWaterData, &inputStream);
+            break;
         case SBG_ECOM_LOG_POSITION_1:
             errorCode = sbgEComLogPositionReadFromStream(&pLogData->positionData, &inputStream);
             break;
         case SBG_ECOM_LOG_EKF_STATUS:
             errorCode = sbgEComLogEkfStatusReadFromStream(&pLogData->ekfStatusData, &inputStream);
+            break;
+        case SBG_ECOM_LOG_REST_API_ACTION:
+            errorCode = sbgEComLogRestApiActionReadFromStream(&pLogData->restApiActData, &inputStream);
             break;
 
         default:

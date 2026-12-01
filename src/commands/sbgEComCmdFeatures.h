@@ -109,6 +109,7 @@ typedef enum _SbgEComGnssType
     SBG_ECOM_GNSS_TYPE_UBX_F9P          = 8,    /*!< Ublox ZED-F9P module */
     SBG_ECOM_GNSS_TYPE_SEP_MOSG5P3      = 9,    /*!< Septentrio Mosaic G5 P3 */
     SBG_ECOM_GNSS_TYPE_SEP_MOSG5P6      = 10,   /*!< Septentrio Mosaic G5 P6 */
+    SBG_ECOM_GNSS_TYPE_SEP_MOSG5P8      = 11,   /*!< Septentrio Mosaic G5 P8 */
 } SbgEComGnssType;
 
 /*!

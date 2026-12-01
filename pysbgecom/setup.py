@@ -8,7 +8,7 @@ long_description = (project_root / "README.md").read_text(encoding="utf-8")
 
 setup(
 	name="pysbgecom",
-	version="6.0",
+	version="6.1",
 	author="SBG Systems",
 	description="Python library used to interface SBG Systems IMU, AHRS and INS products.",
 	long_description=long_description,

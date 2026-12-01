@@ -113,7 +113,7 @@ SbgErrorCode sbgEComLogVelocityWriteToStream(const SbgEComLogVelocity *pLogData,
 void sbgEComLogVelocitySetTimeType(SbgEComLogVelocity *pLogData, SbgEComAidingTimeType timeType);
 
 /*!
- * Returns the velocity time type.
+ * Return the velocity time type.
  *
  * \param[in]   pLogData            Log instance.
  * \return                          The time type.

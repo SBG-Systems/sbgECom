@@ -2,12 +2,12 @@
 #
 # ---------------------------------------------------------------------------------------
 # *																						* |
-# * file				sbgecom_log_ekf_euler.py										* |
+# * file				sbgecom_log_ekf_air_data.py										* |
 # * ingroup				logs															* |
 # * author				SBG Systems														* |
 # * date				02 April 2026													* |
 # *																						* |
-# * brief				Parse EKF air dta logs.											* |
+# * brief				Parse EKF air data logs.										* |
 # * description			python 3.*														* |
 # *																						* |
 # * copyright			Copyright (C) 2026, SBG Systems SAS. All rights reserved.		* |

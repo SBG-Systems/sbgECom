@@ -39,6 +39,9 @@
 #include <sbgCommon.h>
 #include <streamBuffer/sbgStreamBuffer.h>
 
+// Project headers
+#include <defs/sbgEComDefsAiding.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -90,6 +93,26 @@ SbgErrorCode sbgEComLogDepthReadFromStream(SbgEComLogDepth *pLogData, SbgStreamB
  * \return                                  SBG_NO_ERROR if the log has been written to the stream buffer.
  */
 SbgErrorCode sbgEComLogDepthWriteToStream(const SbgEComLogDepth *pLogData, SbgStreamBuffer *pStreamBuffer);
+
+//----------------------------------------------------------------------//
+//- Public setters/getters                                             -//
+//----------------------------------------------------------------------//
+
+/*!
+ * Set the depth time type.
+ *
+ * \param[in]   pLogData                    Log instance.
+ * \param[in]   timeType                    The time type to set.
+ */
+void sbgEComLogDepthSetTimeType(SbgEComLogDepth *pLogData, SbgEComAidingTimeType timeType);
+
+/*!
+ * Return the depth time type.
+ *
+ * \param[in]   pLogData                    Log instance.
+ * \return                                  The time type.
+ */
+SbgEComAidingTimeType sbgEComLogDepthGetTimeType(const SbgEComLogDepth *pLogData);
 
 //----------------------------------------------------------------------//
 //- DEPRECATED - Used for backward compatibility                       -//

@@ -243,6 +243,7 @@ class SbgEComLogStatus(SbgEComLog):
 			f"{context.fmt_status(self.com_status):>12}"
 			f"{context.fmt_status(self.com_status2):>12}"
 			f"{context.fmt_status(self.aiding_status):>12}"
+			f"{self.uptime:>12}"
 			f"{self.cpu_usage:>12}"
 		)
 
@@ -258,8 +259,8 @@ class SbgEComLogStatus(SbgEComLog):
 		"""
 		if file:
 			file.write(
-				f"{context.get_time_col_title():>12}{'general':>8}{'com':>12}{'com2':>12}{'aiding':>12}{'cpuUsage':>12}\n"
-				f"{context.get_time_unit():>12}{'(na)':>8}{'(na)':>12}{'(na)':>12}{'(na)':>12}{'(%%)':>12}\n"
+				f"{context.get_time_col_title():>12}{'general':>8}{'com':>12}{'com2':>12}{'aiding':>12}{'uptime':>12}{'cpuUsage':>12}\n"
+				f"{context.get_time_unit():>12}{'(na)':>8}{'(na)':>12}{'(na)':>12}{'(na)':>12}{'(s)':>12}{'(%)':>12}\n"
 			)
 			file.flush()
 

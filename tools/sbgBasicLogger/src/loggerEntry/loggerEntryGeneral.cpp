@@ -91,8 +91,8 @@ std::string CLoggerEntryStatus::getName() const
 
 void CLoggerEntryStatus::writeHeaderToFile(const CLoggerContext &context)
 {
-	m_outFile	<< context.getTimeColTitle()	<< "\tgeneral\tcom\tcom2\taiding\tcpuUsage\n";
-	m_outFile	<< context.getTimeUnit()		<< "\t(na)\t(na)\t(na)\t(na)\t(na)\t(%%)\n";
+	m_outFile	<< context.getTimeColTitle()	<< "\tgeneral\tcom\tcom2\taiding\tuptime\tcpuUsage\n";
+	m_outFile	<< context.getTimeUnit()		<< "\t(na)\t(na)\t(na)\t(na)\t(s)\t(%)\n";
 }
 
 void CLoggerEntryStatus::writeDataToFile(const CLoggerContext &context, const SbgEComLogUnion &logData)
@@ -104,6 +104,7 @@ void CLoggerEntryStatus::writeDataToFile(const CLoggerContext &context, const Sb
 				<< context.fmtStatus(data.comStatus)									<< "\t"
 				<< context.fmtStatus(data.comStatus2)									<< "\t"
 				<< context.fmtStatus(data.aidingStatus)									<< "\t"
+				<< data.uptime															<< "\t"
 				<< (uint32_t)data.cpuUsage												<< "\n";
 }
 
@@ -116,6 +117,7 @@ void CLoggerEntryStatus::writeDataToConsole(const CLoggerContext &context, const
 				<< std::setw(12) << context.fmtStatus(data.comStatus)
 				<< std::setw(12) << context.fmtStatus(data.comStatus2)
 				<< std::setw(12) << context.fmtStatus(data.aidingStatus)
+				<< std::setw(12) << data.uptime
 				<< std::setw(12) << (uint32_t)data.cpuUsage								<< "\n";
 }
 
@@ -196,6 +198,12 @@ void CLoggerEntryDiag::writeDataToConsole(const CLoggerContext &context, const S
 		std::cout	<< " *WARN * "
 					<< data.string
 					<< " [" << sbgErrorCodeToString(data.errorCode) << "]"
+					<< std::endl;
+	}
+	else if (data.type == SBG_DEBUG_LOG_TYPE_INFO)
+	{
+		std::cout	<< " *INFO * "
+					<< data.string
 					<< std::endl;
 	}
 }
@@ -396,6 +404,69 @@ void CLoggerEntryRtcmRaw::writeDataToFile(const CLoggerContext &context, const S
 	SBG_UNUSED_PARAMETER(context);
 
 	m_outFile.write(reinterpret_cast<const char*>(logData.rtcmRawData.rawBuffer), logData.rtcmRawData.bufferSize);
+}
+
+//----------------------------------------------------------------------//
+//- CLoggerEntryRestApiAction                                          -//
+//----------------------------------------------------------------------//
+
+static std::string escape(const char *str)
+{
+	std::string out;
+
+	while (*str)
+	{
+		switch (*str)
+		{
+			case '\n':
+				out += "\\n";
+				break;
+			case '\r':
+				out += "\\r";
+				break;
+			case '\t':
+				out += "\\t";
+				break;
+			default:
+				out += *str;
+				break;
+		}
+
+		str++;
+	}
+
+	return out;
+}
+
+std::string CLoggerEntryRestApiAction::getName() const
+{
+	return "restApiAction";
+}
+
+void CLoggerEntryRestApiAction::writeHeaderToFile(const CLoggerContext &context)
+{
+	m_outFile	<< context.getTimeColTitle()	<< "\tstatusCode\tendpoint\tcontent\n";
+}
+
+void CLoggerEntryRestApiAction::writeDataToFile(const CLoggerContext &context, const SbgEComLogUnion &logData)
+{
+	const SbgEComLogRestApiAction		&data = logData.restApiActData;
+
+	m_outFile	<< context.fmtTime(data.timeStamp)										<< "\t"
+				<< data.statusCode														<< "\t"
+				<< data.endpoint														<< "\t"
+				<< escape(data.content)													<< "\n";
+}
+
+void CLoggerEntryRestApiAction::writeDataToConsole(const CLoggerContext &context, const SbgEComLogUnion &logData)
+{
+	const SbgEComLogRestApiAction		&data = logData.restApiActData;
+
+	SBG_UNUSED_PARAMETER(context);
+
+	std::cout	<< std::setw(12) << getName()											<< ": "
+				<< std::setw(12) << data.statusCode
+				<< std::setw(50) << data.endpoint										<< "\n";
 }
 
 }; // Namespace sbg

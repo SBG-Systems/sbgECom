@@ -114,6 +114,9 @@ class SbgEComEkfStatusSolutionType(Enum):
 	NAV_AIRSPEED						= 18										# Full INS solution using true airspeed.
 	NAV_VEL1							= 19										# Full INS solution using generic velocity 1.
 	NAV_POS1							= 20										# Full INS solution using generic position 1.
+	NAV_BARO							= 21										# Full INS solution using barometer.
+	NAV_DEPTH							= 22										# Full INS solution using depth.
+	NAV_KNOWN_POINT_FIX					= 23										# Full INS solution using known-point fix.
 
 class SbgEComEkfStatusNavSafety(Enum):
 	"""

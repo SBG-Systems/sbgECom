@@ -41,13 +41,7 @@ import struct
 
 # Local application
 from . import SbgEComLog
-
-"""
-USBL sensor status mask definitions.
-"""
-TIME_SYNC								= (0x0001 << 0)								# Set to 1 if the USBL sensor data is correctly time synchronized.
-POSITION_VALID							= (0x0001 << 1)								# Set to 1 if the USBL data represents a valid 2D position.
-DEPTH_VALID								= (0x0001 << 2)								# Set to 1 if the USBL data has a valid depth information.
+from sbgecom.defs.sbgecom_defs_aiding import SbgEComAidingTime
 
 @dataclass
 class SbgEComLogUsbl(SbgEComLog):
@@ -55,19 +49,30 @@ class SbgEComLogUsbl(SbgEComLog):
 	Data class that stores data for the SBG_ECOM_LOG_USBL message.
 	"""
 
+	"""
+	USBL sensor status mask definitions.
+	"""
+	TIME_SYNC								= (0x0001 << 0)							# Set to 1 if the USBL sensor data is correctly time synchronized.
+	POSITION_VALID							= (0x0001 << 1)							# Set to 1 if the USBL data represents a valid 2D position.
+	DEPTH_VALID								= (0x0001 << 2)							# Set to 1 if the USBL data has a valid depth information.
+
+	"""Timestamp time type has been added in 6.1."""
+	TIME_TYPE_SHIFT							= (3)									# Shift used to extract the USBL time type part.
+
 	name										= "usbl"							# Log name.
 
 	"""
 	Class members.
 	"""
-	time_stamp:							int		= None								# Time in us since the sensor power up.
-	status:								int		= None								# Magnetometer status bitmask.
+	time_stamp:							int		= None								# Time in us since the INS power up OR measurement delay in us OR GPS time of the week in ms.
+	status:								int		= None								# USBL status bitmask.
 	latitude:							float	= None								# Latitude in degrees, positive north.
 	longitude:							float	= None								# Longitude in degrees, positive east.
 	depth:								float	= None								# Depth in meters below mean sea level (positive down).
 	latitude_accuracy:					float	= None								# 1 sigma latitude accuracy in meters.
 	longitude_accuracy:					float	= None								# 1 sigma longitude accuracy in meters.
 	depth_accuracy:						float	= None								# 1 sigma depth accuracy in meters.
+	information_age:					int		= None								# Time elapsed between the USBL measurement UTC time and the processing time, in microseconds.
 
 	def read(self, payload: bytearray):
 		"""
@@ -76,7 +81,7 @@ class SbgEComLogUsbl(SbgEComLog):
 		Args:
 			payload (bytearray):			Data payload.
 		"""
-		unpacked_data					= struct.unpack('<IHddffff', payload)
+		unpacked_data					= struct.unpack('<IHddffffI', payload)
 		self.time_stamp					= unpacked_data[0]
 		self.status						= unpacked_data[1]
 		self.latitude					= unpacked_data[2]
@@ -85,6 +90,7 @@ class SbgEComLogUsbl(SbgEComLog):
 		self.latitude_accuracy			= unpacked_data[5]
 		self.longitude_accuracy			= unpacked_data[6]
 		self.depth_accuracy				= unpacked_data[7]
+		self.information_age			= unpacked_data[8]
 
 	def write(self, buffer: bytearray):
 		"""
@@ -94,7 +100,7 @@ class SbgEComLogUsbl(SbgEComLog):
 			buffer (bytearray):				Output stream buffer to write the log to.
 		"""
 		packed_data = struct.pack(
-			'<IHddffff',
+			'<IHddffffI',
 			self.time_stamp,
 			self.status,
 			self.latitude,
@@ -102,10 +108,32 @@ class SbgEComLogUsbl(SbgEComLog):
 			self.depth,
 			self.latitude_accuracy,
 			self.longitude_accuracy,
-			self.depth_accuracy
+			self.depth_accuracy,
+			self.information_age
 		)
 
 		buffer.extend(packed_data)
+
+	def get_time_type(self) -> SbgEComAidingTime.Type:
+		"""
+		Returns the USBL time type.
+
+		Returns:
+			SbgEComLogTime.Type:			The time type.
+		"""
+		return SbgEComAidingTime.Type((self.status >> self.TIME_TYPE_SHIFT) & SbgEComAidingTime.TYPE_MASK)
+
+	def set_time_type(self, time_type: SbgEComAidingTime.Type):
+		"""
+		Set the USBL time type.
+
+		Args:
+			time_type (SbgEComLogTime.Type): The time type to set.
+		"""
+		assert isinstance(time_type, SbgEComAidingTime.Type)
+
+		self.status &= ~(SbgEComAidingTime.TYPE_MASK << self.TIME_TYPE_SHIFT)
+		self.status |= ((time_type.value & SbgEComAidingTime.TYPE_MASK) << self.TIME_TYPE_SHIFT)
 
 	def get_values(self, context) -> str:
 		"""
@@ -125,6 +153,7 @@ class SbgEComLogUsbl(SbgEComLog):
 			f"{self.latitude_accuracy:>12.6f}"
 			f"{self.longitude_accuracy:>12.6f}"
 			f"{self.depth_accuracy:>12.6f}"
+			f"{self.information_age:>12}"
 		)
 
 		return data
@@ -139,8 +168,8 @@ class SbgEComLogUsbl(SbgEComLog):
 		"""
 		if file:
 			file.write(
-				f"{context.get_time_col_title():>12}{'status':>8}{'latitude':>12}{'longitude':>12}{'depth':>12}{'latitudeStd':>12}{'longitudeStd':>12}{'depthStd':>12}\n"
-				f"{context.get_time_unit():>12}{'(na)':>8}{'(deg)':>12}{'(deg)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}\n"
+				f"{context.get_time_col_title():>12}{'status':>8}{'latitude':>12}{'longitude':>12}{'depth':>12}{'latitudeStd':>12}{'longitudeStd':>12}{'depthStd':>12}{'informationAge':>12}\n"
+				f"{context.get_time_unit():>12}{'(na)':>8}{'(deg)':>12}{'(deg)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(us)':>12}\n"
 			)
 			file.flush()
 

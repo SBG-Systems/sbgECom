@@ -117,7 +117,7 @@ SbgErrorCode sbgEComLogMagWriteToStream(const SbgEComLogMag *pLogData, SbgStream
 void sbgEComLogMagSetTimeType(SbgEComLogMag *pLogData, SbgEComAidingTimeType timeType);
 
 /*!
- * Returns the magnetometer time type.
+ * Return the magnetometer time type.
  *
  * \param[in]   pLogData            Log instance.
  * \return                          The time type.

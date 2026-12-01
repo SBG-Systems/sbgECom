@@ -80,13 +80,13 @@ class SbgEComLogId(Enum):
 
 	SHIP_MOTION						= 9			# Heave, surge and sway and accelerations on each axis.
 
-	GPS1_VEL						= 13		# GPS velocities from primary or secondary GPS receiver.
-	GPS1_POS						= 14		# GPS positions from primary or secondary GPS receiver.
-	GPS1_HDT						= 15		# GPS true heading from dual antenna system.
+	GPS1_VEL						= 13		# GNSS 1 velocity log data.
+	GPS1_POS						= 14		# GNSS 1 position log data.
+	GPS1_HDT						= 15		# GNSS 1 true heading log data.
 
-	GPS2_VEL						= 16		# GPS 2 velocity log data.
-	GPS2_POS						= 17		# GPS 2 position log data.
-	GPS2_HDT						= 18		# GPS 2 true heading log data.
+	GPS2_VEL						= 16		# GNSS 2 velocity log data.
+	GPS2_POS						= 17		# GNSS 2 position log data.
+	GPS2_HDT						= 18		# GNSS 2 true heading log data.
 
 	ODO_VEL							= 19		# Provides odometer velocity.
 
@@ -99,7 +99,7 @@ class SbgEComLogId(Enum):
 	DVL_BOTTOM_TRACK				= 29		# Doppler Velocity Log for bottom tracking data.
 	DVL_WATER_TRACK					= 30		# Doppler Velocity log for water layer data.
 
-	GPS1_RAW						= 31		# GPS 1 raw data for post processing.
+	GPS1_RAW						= 31		# GNSS 1 raw data for post processing.
 
 	SHIP_MOTION_HP					= 32		# Return delayed ship motion such as surge, sway, heave.
 
@@ -107,7 +107,7 @@ class SbgEComLogId(Enum):
 
 	USBL							= 37		# Raw USBL position data for sub-sea navigation.
 
-	GPS2_RAW						= 38		# GPS 2 raw data for post processing.
+	GPS2_RAW						= 38		# GNSS 2 raw data for post processing.
 
 	IMU_SHORT						= 44		# Asynchronous IMU measurements output at the IMU rate and to use for Post Processing with Qinertia.
 
@@ -119,8 +119,8 @@ class SbgEComLogId(Enum):
 
 	RTCM_RAW						= 49		# RTCM raw data.
 
-	GPS1_SAT						= 50		# GPS 1 Satellite data.
-	GPS2_SAT						= 51		# GNSS2 Satellite data.
+	GPS1_SAT						= 50		# GNSS 1 Satellite data.
+	GPS2_SAT						= 51		# GNSS 2 Satellite data.
 
 	EKF_ROT_ACCEL_BODY				= 52		# INS body rotation rate and lateral acceleration (bias, earth rotation and gravity free compensated).
 	EKF_ROT_ACCEL_NED				= 53		# INS North/East/Down rotation rate and lateral acceleration (bias, earth rotation and gravity free compensated).
@@ -141,8 +141,12 @@ class SbgEComLogId(Enum):
 
 	EKF_STATUS						= 63		# EKF status log with solution type, alignment progress and aiding sources used.
 
-	GPS1_DOP						= 64		# GPS 1 dilution of precision data.
-	GPS2_DOP						= 65		# GPS 2 dilution of precision data.
+	GPS1_DOP						= 64		# GNSS 1 dilution of precision data.
+	GPS2_DOP						= 65		# GNSS 2 dilution of precision data.
+
+	REST_API_ACTION					= 66		# REST API actions to keep a trace of user-triggered events.
+
+	EKF_WATER_DATA					= 67		# Water current velocity log in NED frame.
 
 class SbgEComNmeaLog(Enum):
 	"""
@@ -202,6 +206,9 @@ class SbgEComIdThirdParty(Enum):
 	AT_ITINS						= 9			# Cobham Aviator UAV 200 navigation (orientation & position) data.
 
 	KONGSBERG_MB					= 10		# Kongsberg multi-beam binary log.
+
+	UDB10S							= 11		# UDB10S proprietary frame.
+	UDB100S							= 12		# UDB100S proprietary frame.
 
 class SbgEComNmeaGnssLog(Enum):
 	"""

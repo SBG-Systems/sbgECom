@@ -8,6 +8,7 @@
 //----------------------------------------------------------------------//
 //- Private definitions for status field                               -//
 //----------------------------------------------------------------------//
+
 #define SBG_ECOM_LOG_GNSS_POS_STATUS_SHIFT      (0u)                    /*!< Shift used to extract the GNSS position status part. */
 #define SBG_ECOM_LOG_GNSS_POS_STATUS_MASK       (0x0000003Fu)           /*!< Mask used to keep only the GNSS position status part. */
 
@@ -19,6 +20,7 @@
 //----------------------------------------------------------------------//
 //- Private definitions for statusExt field                            -//
 //----------------------------------------------------------------------//
+
 #define SBG_ECOM_LOG_GNSS_POS_IFM_SHIFT         (0u)                    /*!< Shift used to extract the GNSS interference monitoring and mitigation indicator. */
 #define SBG_ECOM_LOG_GNSS_POS_IFM_MASK          (0x0000000Fu)           /*!< Mask used to keep only the GNSS interference monitoring and mitigation indicator. */
 
@@ -119,16 +121,33 @@ SbgErrorCode sbgEComLogGnssPosReadFromStream(SbgEComLogGnssPos *pLogData, SbgStr
     //
     // Read additional fields added in version 5.6.
     //
-    if (shouldContinue && (sbgStreamBufferGetSpace(pStreamBuffer) > 0))
+    if (shouldContinue && (sbgStreamBufferGetSpace(pStreamBuffer) >= 5))
     {
         pLogData->nrDiagReboots = sbgStreamBufferReadUint8LE(pStreamBuffer);
         pLogData->upTime        = sbgStreamBufferReadUint32LE(pStreamBuffer);
+
+        shouldContinue = true;
     }
     else
     {
         pLogData->nrDiagReboots = 0;
 
         sbgEComLogGnssPosSetUpTimeInvalid(pLogData);
+
+        shouldContinue = false;
+    }
+
+    //
+    // Read additional fields added in version 6.1.
+    //
+    if (shouldContinue && (sbgStreamBufferGetSpace(pStreamBuffer) >= 2))
+    {
+        pLogData->weekNumber = sbgStreamBufferReadUint16LE(pStreamBuffer);
+    }
+    else
+    {
+        pLogData->weekNumber    = 0;
+        pLogData->statusExt     |= SBG_ECOM_GNSS_POS_TIME_SYNC;
     }
 
     return sbgStreamBufferGetLastError(pStreamBuffer);
@@ -162,6 +181,8 @@ SbgErrorCode sbgEComLogGnssPosWriteToStream(const SbgEComLogGnssPos *pLogData, S
 
     sbgStreamBufferWriteUint8LE(pStreamBuffer,      pLogData->nrDiagReboots);
     sbgStreamBufferWriteUint32LE(pStreamBuffer,     pLogData->upTime);
+
+    sbgStreamBufferWriteUint16LE(pStreamBuffer,     pLogData->weekNumber);
 
     return sbgStreamBufferGetLastError(pStreamBuffer);
 }

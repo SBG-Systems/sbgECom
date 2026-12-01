@@ -38,6 +38,7 @@
 # Standard library
 import math
 import struct
+import time
 from typing import Tuple
 
 # Third party
@@ -60,6 +61,8 @@ class SbgEComProtocol:
 	SYNC_2								= 0x5A									# Second synchronization char of the frame.
 	ETX									= 0x33									# End of frame byte.
 
+	RX_TIMEOUT							= 10									# Reception time-out, in seconds.
+
 	def __init__(self, linked_interface: 'SbgInterface'):
 		"""
 		Initialize the protocol system used to communicate with the product and return the created handle.
@@ -72,6 +75,7 @@ class SbgEComProtocol:
 		self.nr_pages						= -1									# Number of pages in the current transfer.
 		self.rx_buffer						= bytearray()							# The reception buffer.
 		self.large_payload					= bytearray()							# Buffer for large transfers.
+		self.lastRxTimestamp				= time.monotonic()						# Timestamp of the last received data, in seconds
 
 	def read(self):
 		"""
@@ -84,6 +88,7 @@ class SbgEComProtocol:
 
 			if data:
 				self.rx_buffer.extend(data)
+				self.lastRxTimestamp = time.monotonic()
 
 	def find_sync_bytes(self) -> bool:
 		"""
@@ -225,6 +230,13 @@ class SbgEComProtocol:
 
 			try:
 				payload, msg_class, msg_id, transfer_id, page_index, nr_pages = self.parse_frame()
+
+				if payload is None and time.monotonic() - self.lastRxTimestamp > self.RX_TIMEOUT:
+					logger.error("time-out waiting for frame data")
+
+					self.rx_buffer.clear()
+					self.clear_large_transfer();
+
 				break
 			except Exception:
 				#

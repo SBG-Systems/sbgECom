@@ -1,4 +1,18 @@
+// sbgCommonLib headers
+#include <sbgCommon.h>
+#include <streamBuffer/sbgStreamBuffer.h>
+
+// Project headers
+#include <defs/sbgEComDefsAiding.h>
+
+// Local headers
 #include "sbgEComLogUsbl.h"
+
+//----------------------------------------------------------------------//
+//- Private definitions for status field                               -//
+//----------------------------------------------------------------------//
+
+#define SBG_ECOM_LOG_USBL_TIME_TYPE_SHIFT           (3u)                    /*!< Shift used to extract the USBL time type part. */
 
 //----------------------------------------------------------------------//
 //- Public methods                                                     -//
@@ -46,6 +60,26 @@ SbgErrorCode sbgEComLogUsblWriteToStream(const SbgEComLogUsbl *pLogData, SbgStre
     sbgStreamBufferWriteUint32LE(pStreamBuffer, pLogData->informationAge);
 
     return sbgStreamBufferGetLastError(pStreamBuffer);
+}
+
+//----------------------------------------------------------------------//
+//- Public setters/getters                                             -//
+//----------------------------------------------------------------------//
+
+void sbgEComLogUsblSetTimeType(SbgEComLogUsbl *pLogData, SbgEComAidingTimeType timeType)
+{
+    assert(pLogData);
+    assert(timeType <= SBG_ECOM_AIDING_TIME_TYPE_MASK);
+
+    pLogData->status &= ~(SBG_ECOM_AIDING_TIME_TYPE_MASK << SBG_ECOM_LOG_USBL_TIME_TYPE_SHIFT);
+    pLogData->status |= ((uint16_t)timeType & SBG_ECOM_AIDING_TIME_TYPE_MASK) << SBG_ECOM_LOG_USBL_TIME_TYPE_SHIFT;
+}
+
+SbgEComAidingTimeType sbgEComLogUsblGetTimeType(const SbgEComLogUsbl *pLogData)
+{
+    assert(pLogData);
+
+    return (SbgEComAidingTimeType)((pLogData->status >> SBG_ECOM_LOG_USBL_TIME_TYPE_SHIFT) & SBG_ECOM_AIDING_TIME_TYPE_MASK);
 }
 
 //----------------------------------------------------------------------//

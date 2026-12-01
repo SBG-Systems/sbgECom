@@ -2,13 +2,13 @@
  * \file            sbgEComLogGnssPos.h
  * \ingroup         binaryLogs
  * \author          SBG Systems
- * \date            09 May 2023
+ * \date            May 9, 2023
  *
  * \brief           GNSS position related logs.
  *
  * \copyright       Copyright (C) 2007-2026, SBG Systems SAS. All rights reserved.
  * \beginlicense    The MIT license
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -26,12 +26,12 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
- * 
+ *
  * \endlicense
  */
 
-#ifndef SBG_ECOM_LOG_GPS_POS_H
-#define SBG_ECOM_LOG_GPS_POS_H
+#ifndef SBG_ECOM_LOG_GNSS_POS_H
+#define SBG_ECOM_LOG_GNSS_POS_H
 
 // sbgCommonLib headers
 #include <sbgCommon.h>
@@ -70,6 +70,12 @@ extern "C" {
 #define SBG_ECOM_GNSS_POS_QZSS_L2_USED      (0x00000001u << 27)             /*!< Set to 1 if QZSS L2C is used in solution. */
 #define SBG_ECOM_GNSS_POS_QZSS_L5_USED      (0x00000001u << 28)             /*!< Set to 1 if QZSS L5 is used in solution. */
 #define SBG_ECOM_GNSS_POS_QZSS_L6_USED      (0x00000001u << 29)             /*!< Set to 1 if QZSS L6 is used in solution. */
+
+/*!
+ * GNSS additional status definitions, since 6.1.
+ */
+#define SBG_ECOM_GNSS_POS_TIME_SYNC         (0x0001u << 12)                 /*!< Set if the PVT timestamp is accurately synchronized with GNSS/UTC time. */
+#define SBG_ECOM_GNSS_POS_TIME_INCONSISTENT (0x0001u << 13)                 /*!< Set if the GNSS reports inconsistent time information, which can indicate spoofing. */
 
 /*!
  * GNSS position status definitions.
@@ -147,8 +153,8 @@ typedef enum _SbgEComGnssOsnmaStatus
 typedef struct _SbgEComLogGnssPos
 {
     uint32_t        timeStamp;              /*!< Time in us since the sensor power up. */
-    uint32_t        status;                 /*!< GPS position status, type and bitmask. */
-    uint32_t        timeOfWeek;             /*!< GPS time of week in ms. */
+    uint32_t        status;                 /*!< GNSS position status, type and bitmask. */
+    uint32_t        timeOfWeek;             /*!< GPS time of week, in milliseconds. */
     double          latitude;               /*!< Latitude in degrees, positive north. */
     double          longitude;              /*!< Longitude in degrees, positive east. */
     double          altitude;               /*!< Altitude above Mean Sea Level in meters. */
@@ -160,9 +166,10 @@ typedef struct _SbgEComLogGnssPos
     uint16_t        baseStationId;          /*!< Base station id for differential corrections (0-4095) - set to 0xFFFF if differential are not used or not available. (added in 1.4). */
     uint16_t        differentialAge;        /*!< Differential correction age in 0.01 seconds - set to 0xFFFF if differential are not used or not available. (added in 1.4). */
     uint8_t         numSvTracked;           /*!< Number of space vehicles tracked by the GNSS - set to 0xFF if not available. (added in 4.0) */
-    uint32_t        statusExt;              /*!< Additional status for interference, spoofing and OSNMA (added in 4.0). */
-    uint8_t         nrDiagReboots;          /*!< Number of GNSS reboots triggered by abnormal operating conditions (added in 5.6). */
+    uint32_t        statusExt;              /*!< Additional status (added in 4.0). */
+    uint8_t         nrDiagReboots;          /*!< Number of GNSS reboots triggered by abnormal operating conditions - set to 0 if not available (added in 5.6). */
     uint32_t        upTime;                 /*!< GNSS up time, in seconds - set to 0xFFFFFFFF if not available (added in 5.6). */
+    uint16_t        weekNumber;             /*!< GNSS number of week since the first epoch (January 6, 1980) - set to 0 if not available (added in 6.1). */
 } SbgEComLogGnssPos;
 
 //----------------------------------------------------------------------//

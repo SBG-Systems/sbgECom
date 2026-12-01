@@ -121,7 +121,7 @@ SbgErrorCode sbgEComLogAirDataWriteToStream(const SbgEComLogAirData *pLogData, S
 void sbgEComLogAirDataSetTimeType(SbgEComLogAirData *pLogData, SbgEComAidingTimeType timeType);
 
 /*!
- * Returns the air data time type.
+ * Return the air data time type.
  *
  * \param[in]   pLogData            Log instance.
  * \return                          The time type.

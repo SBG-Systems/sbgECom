@@ -67,8 +67,8 @@ void CLoggerEntryGnssVel::writeDataToConsole(const CLoggerContext &context, cons
 
 void CLoggerEntryGnssPos::writeHeaderToFile(const CLoggerContext &context)
 {
-	m_outFile	<< context.getTimeColTitle()	<< "\tstatus\tstatusExt\tgpsTow\tlatitude\tlongitude\taltitude\tundulation\tlatitudeStd\tlongitudeStd\taltitudeStd\tnumSvTracked\tnumSvUsed\tbaseStationId\tdiffAge\tnrDiagReboots\tupTime\n";
-	m_outFile	<< context.getTimeUnit()		<< "\t(na)\t(na)\t(ms)\t(deg)\t(deg)\t(m)\t(m)\t(m)\t(m)\t(m)\t(na)\t(na)\t(na)\t(0.01s)\t(na)\t(s)\n";
+	m_outFile	<< context.getTimeColTitle()	<< "\tstatus\tstatusExt\tgpsTow\tlatitude\tlongitude\taltitude\tundulation\tlatitudeStd\tlongitudeStd\taltitudeStd\tnumSvTracked\tnumSvUsed\tbaseStationId\tdiffAge\tnrDiagReboots\tupTime\tweekNumber\n";
+	m_outFile	<< context.getTimeUnit()		<< "\t(na)\t(na)\t(ms)\t(deg)\t(deg)\t(m)\t(m)\t(m)\t(m)\t(m)\t(na)\t(na)\t(na)\t(0.01s)\t(na)\t(s)\t(na)\n";
 }
 
 void CLoggerEntryGnssPos::writeDataToFile(const CLoggerContext &context, const SbgEComLogUnion &logData)
@@ -91,7 +91,8 @@ void CLoggerEntryGnssPos::writeDataToFile(const CLoggerContext &context, const S
 				<< (uint32_t)data.baseStationId											<< "\t"
 				<< (uint32_t)data.differentialAge										<< "\t"
 				<< (uint32_t)data.nrDiagReboots											<< "\t"
-				<< data.upTime															<< "\n";
+				<< data.upTime															<< "\t"
+				<< (uint32_t)data.weekNumber											<< "\n";
 }
 
 void CLoggerEntryGnssPos::writeDataToConsole(const CLoggerContext &context, const SbgEComLogUnion &logData)
@@ -114,7 +115,8 @@ void CLoggerEntryGnssPos::writeDataToConsole(const CLoggerContext &context, cons
 				<< std::setw(12) << (uint32_t)data.baseStationId
 				<< std::setw(12) << (uint32_t)data.differentialAge
 				<< std::setw(12) << (uint32_t)data.nrDiagReboots
-				<< std::setw(12) << data.upTime											<< "\n";
+				<< std::setw(12) << data.upTime
+				<< std::setw(12) << (uint32_t)data.weekNumber							<< "\n";
 }
 
 //----------------------------------------------------------------------//
@@ -225,11 +227,13 @@ void CLoggerEntryGnssDop::writeDataToConsole(const CLoggerContext &context, cons
 {
 	const SbgEComLogGnssDop			&data = logData.gpsDopData;
 
+	SBG_UNUSED_PARAMETER(context);
+
 	std::cout	<< std::setw(12) << getName()											<< ": "
 				<< std::setw(12) << data.hDop
 				<< std::setw(12) << data.pDop
 				<< std::setw(12) << data.vDop
-				<< std::setw(12) << data.tDop										<< "\n";
+				<< std::setw(12) << data.tDop											<< "\n";
 }
 
 //----------------------------------------------------------------------//

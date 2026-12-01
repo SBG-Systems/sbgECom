@@ -1,4 +1,18 @@
+// sbgCommonLib headers
+#include <sbgCommon.h>
+#include <streamBuffer/sbgStreamBuffer.h>
+
+// Project headers
+#include <defs/sbgEComDefsAiding.h>
+
+// Local headers
 #include "sbgEComLogDepth.h"
+
+//----------------------------------------------------------------------//
+//- Private definitions for status field                               -//
+//----------------------------------------------------------------------//
+
+#define SBG_ECOM_LOG_DEPTH_TIME_TYPE_SHIFT          (3u)                /*!< Shift used to extract the depth time type part. */
 
 //----------------------------------------------------------------------//
 //- Public methods                                                     -//
@@ -30,6 +44,26 @@ SbgErrorCode sbgEComLogDepthWriteToStream(const SbgEComLogDepth *pLogData, SbgSt
     sbgStreamBufferWriteFloatLE(pStreamBuffer,      pLogData->depth);
 
     return sbgStreamBufferGetLastError(pStreamBuffer);
+}
+
+//----------------------------------------------------------------------//
+//- Public setters/getters                                             -//
+//----------------------------------------------------------------------//
+
+void sbgEComLogDepthSetTimeType(SbgEComLogDepth *pLogData, SbgEComAidingTimeType timeType)
+{
+    assert(pLogData);
+    assert(timeType <= SBG_ECOM_AIDING_TIME_TYPE_MASK);
+
+    pLogData->status &= ~(SBG_ECOM_AIDING_TIME_TYPE_MASK << SBG_ECOM_LOG_DEPTH_TIME_TYPE_SHIFT);
+    pLogData->status |= ((uint16_t)timeType & SBG_ECOM_AIDING_TIME_TYPE_MASK) << SBG_ECOM_LOG_DEPTH_TIME_TYPE_SHIFT;
+}
+
+SbgEComAidingTimeType sbgEComLogDepthGetTimeType(const SbgEComLogDepth *pLogData)
+{
+    assert(pLogData);
+
+    return (SbgEComAidingTimeType)((pLogData->status >> SBG_ECOM_LOG_DEPTH_TIME_TYPE_SHIFT) & SBG_ECOM_AIDING_TIME_TYPE_MASK);
 }
 
 //----------------------------------------------------------------------//

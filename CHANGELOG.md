@@ -1,18 +1,18 @@
 # Change Log
 This change log lists all modifications for each sbgECom library release.
 
-sbgECom C library change log issued on: 2026-10-20  
+sbgECom C library change log issued on: 2026-12-01  
 Copyright (C) 2007-2026, SBG Systems SAS. All rights reserved.
 
 ## Release Summary
 
-This release introduces a new **`SBG_ECOM_LOG_EKF_STATUS`** message, providing enhanced EKF status information, including advanced GNSS spoofing detection reporting and navigation safety indicators.
+This release extends subsea and marine navigation support: **`SBG_ECOM_LOG_USBL`** can now be used as an external aiding input, the new **`SBG_ECOM_LOG_EKF_WATER_DATA`** log reports the estimated water current velocity, and **`SBG_ECOM_LOG_EKF_STATUS`** reports new depth and barometer solution types.
 
-It also adds native **GNSS DOP reporting** and a new **Python implementation** for sbgECom logs and commands, extending integration capabilities.
+It also adds the **`SBG_ECOM_LOG_REST_API_ACTION`** log for mission replay and troubleshooting, factory 3D magnetic calibration support, UDB10S and UDB100S third-party output logs, and new GNSS time and baseline status information.
 
-Additional improvements include more consistent command timeout handling, faster updates of solution aiding status flags, and a new GitHub workflow for the public library.
+Several fixes improve robustness, including communication recovery after extended frame transfer errors and an out-of-bounds write when decoding large vibration monitoring FFTs.
 
-This release maintains compatibility with **High Performance INS (HPINS) firmware 6.3**, **ELLIPSE firmware 3.4**, and **IMU firmware 3.4**.
+This release is compatible with **High Performance INS (HPINS) firmware 7.0**, **ELLIPSE firmware 4.0**, and **IMU firmware 3.4**.
 
 ## Configuration & Migration
 
@@ -20,15 +20,40 @@ For product configuration, sbgECom should be used alongside the [sbgRestApi](htt
 
 Backward compatibility has been maintained as much as possible; however, please review the [migration.md](https://github.com/SBG-Systems/sbgECom/blob/c1a1dd8047cf5e9d868b16fbb981aa04bef55cef/doc/migrations.md) file for further details on transitioning to this version.
 
-## Import Highlights for this release
+## Important Highlights for this release
 
 Below are the key improvements and modifications in this release:
-- Addition of `SBG_ECOM_LOG_EKF_STATUS` with enhanced EKF status and GNSS spoofing reporting
-- Native GNSS DOP message support
-- New Python implementation for sbgECom logs and commands
-- Improved command timeout handling and responsiveness of solution aiding status flags
-- Deprecation of legacy `SOLUTION_STATUS` and `SOLUTION_MODE` fields in favor of the new EKF status message
-- Addition of a GitHub workflow for the public library
+- `SBG_ECOM_LOG_USBL` accepted as an external aiding input
+- New `SBG_ECOM_LOG_EKF_WATER_DATA` log with estimated water current velocity
+- New depth and barometer solution types in `SBG_ECOM_LOG_EKF_STATUS`
+- New `SBG_ECOM_LOG_REST_API_ACTION` log for mission replay and troubleshooting
+- Factory 3D magnetic calibration support
+- New GNSS week number and time status information in `SBG_ECOM_LOG_GPS#_POS`, and baseline validity status in `SBG_ECOM_LOG_GPS#_HDT`
+- Fix for an out-of-bounds write when decoding vibration monitoring FFTs with more than 2048 bins
+
+## Release - 6.1.3749-stable
+
+### New Features
+ - SBGECOM-625 - Added third-party UDB100S and UDB10S output logs
+ - SBGECOM-624 - Added SBG_ECOM_LOG_USBL as an aiding input
+ - SBGECOM-620 - Added SBG_ECOM_LOG_EKF_WATER_DATA log with estimated water current velocity
+ - SBGECOM-619 - Added factory 3D magnetic calibration support
+ - SBGECOM-614 - Added baseline validity status to SBG_ECOM_LOG_GPS#_HDT log
+ - SBGECOM-608 - Added depth and barometer EKF solution types
+ - SBGECOM-598 - Added SBG_ECOM_LOG_REST_API_ACTION log recording REST API actions for mission replay and troubleshooting
+
+### Improvements
+ - SBGECOM-649 - Updated NMEA 2000 documentation to identify messages by PGN instead of CAN ID
+ - SBGECOM-641 - Improved pysbgecom log reading speed by caching the CRC function
+ - SBGECOM-621 - Clarified how direct GNSS NMEA output differs from EKF NMEA output in documentation
+ - SBGECOM-609 - Added INFO level messages to sbgBasicLogger console output with the -p option
+ - SBGECOM-604 - Added week number, time synchronization and time inconsistency statuses to SBG_ECOM_LOG_GPS#_POS log
+
+### Bug Fixes
+ - SBGECOM-640 - Fixed out-of-bounds write in sbgEComVibMonFftReadFromStream when an FFT frame has more than 2048 bins
+ - SBGECOM-637 - Fixed failing GitHub CI build jobs
+ - SBGECOM-633 - Fixed communication with the device not recovering after an extended frame transfer error
+ - SBGECOM-628 - Fixed missing uptime in sbgBasicLogger status log output
 
 ## Release - 6.0.4661-stable
 

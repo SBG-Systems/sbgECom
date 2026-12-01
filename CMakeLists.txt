@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
 # Set project metadata
-project(sbgECom VERSION 6.0.4661 LANGUAGES C;CXX)
+project(sbgECom VERSION 6.1.3749 LANGUAGES C;CXX)
 
 #
 # Compiler configuration
@@ -83,6 +83,11 @@ if (BUILD_EXAMPLES OR BUILD_TOOLS)
         GIT_TAG v3.2.2.f25c624
     )
     
+    # argtable3 declares CMake 3.0 compatibility, which CMake 4 no longer supports.
+    if (NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM OR CMAKE_POLICY_VERSION_MINIMUM VERSION_LESS 3.5)
+        set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+    endif()
+
     FetchContent_MakeAvailable(argtable3)
 endif()
 
@@ -168,7 +173,7 @@ install(EXPORT sbgEComTargets
 include(CMakePackageConfigHelpers)
 write_basic_package_version_file(
     "${CMAKE_CURRENT_BINARY_DIR}/sbgEComConfigVersion.cmake"
-    VERSION 6.0.4661
+    VERSION 6.1.3749
     COMPATIBILITY SameMajorVersion
 )
 

@@ -11,6 +11,8 @@
 
 SbgErrorCode sbgEComVibMonFftReadFromStream(SbgEComVibMonFft *pVibMonFft, SbgStreamBuffer *pStreamBuffer)
 {
+    SbgErrorCode                         errorCode;
+
     assert(pVibMonFft);
     assert(pStreamBuffer);
 
@@ -23,18 +25,34 @@ SbgErrorCode sbgEComVibMonFftReadFromStream(SbgEComVibMonFft *pVibMonFft, SbgStr
     pVibMonFft->acf         = sbgStreamBufferReadFloatLE(pStreamBuffer);
     pVibMonFft->ecf         = sbgStreamBufferReadFloatLE(pStreamBuffer);
 
-    for (size_t i = 0; i < pVibMonFft->binCount; i++)
+    errorCode = sbgStreamBufferGetLastError(pStreamBuffer);
+
+    if (errorCode == SBG_NO_ERROR)
     {
-        pVibMonFft->buffer[i] = sbgStreamBufferReadUint16LE(pStreamBuffer);
+        if (pVibMonFft->binCount <= SBG_ARRAY_SIZE(pVibMonFft->buffer))
+        {
+            for (size_t i = 0; i < pVibMonFft->binCount; i++)
+            {
+                pVibMonFft->buffer[i] = sbgStreamBufferReadUint16LE(pStreamBuffer);
+            }
+
+            errorCode = sbgStreamBufferGetLastError(pStreamBuffer);
+        }
+        else
+        {
+            errorCode = SBG_INVALID_FRAME;
+            SBG_LOG_ERROR(errorCode, "invalid fft bin count %" PRIu16, pVibMonFft->binCount);
+        }
     }
 
-    return sbgStreamBufferGetLastError(pStreamBuffer);
+    return errorCode;
 }
 
 SbgErrorCode sbgEComVibMonFftWriteToStream(const SbgEComVibMonFft *pVibMonFft, SbgStreamBuffer *pStreamBuffer)
 {
     assert(pVibMonFft);
     assert(pStreamBuffer);
+    assert(pVibMonFft->binCount <= SBG_ARRAY_SIZE(pVibMonFft->buffer));
 
     sbgStreamBufferWriteUint32LE(pStreamBuffer, pVibMonFft->timestampUs);
     sbgStreamBufferWriteUint16LE(pStreamBuffer, pVibMonFft->status);

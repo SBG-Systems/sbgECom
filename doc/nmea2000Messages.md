@@ -28,16 +28,16 @@ This approach allows NMEA 2000 to support complex datasets such as attitude, vel
 
 By using standardized messages and PGNs, NMEA 2000 ensures that devices from different manufacturers can communicate seamlessly, while still allowing manufacturers like SBG Systems to expose additional proprietary features through their native protocols.
 
-| Name (Log ID)                                             | Description                                                           | Firmware                                                  |
-|-----------------------------------------------------------|-----------------------------------------------------------------------|-----------------------------------------------------------|
-| SBG_ECAN_MSG_NMEA_2000_ATTITUDE (0x0DF11900)              | Orientation of the vessel.                                            | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_COG_SOG_RAPID_UPDATE (0x09F80200)  | Rapid update of Course Over Ground (COG) and Speed Over Ground (SOG). | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_HEART_BEAT (0x1DF01100)            | Transmitted to indicate the device presence on the network.           | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_HEAVE (0x0DF11400)                 | Vertical distance relative to the average sea level.                  | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_POSITION_RAPID_UPDATE (0x09F80100) | Rapid update of latitude and longitude.                               | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_RATE_OF_TURN (0x09F11300)          | Rate of change of the heading.                                        | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_SYSTEM_TIME (0x0DF01000)           | UTC time and date.                                                    | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_VESSEL_HEADING (0x09F11200)        | Vessel heading.                                                       | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| Name (PGN)                                            | Description                                                           | Firmware                                                  |
+|-------------------------------------------------------|-----------------------------------------------------------------------|-----------------------------------------------------------|
+| SBG_ECAN_MSG_NMEA_2000_ATTITUDE (127257)              | Orientation of the vessel.                                            | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_COG_SOG_RAPID_UPDATE (129026)  | Rapid update of Course Over Ground (COG) and Speed Over Ground (SOG). | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_HEART_BEAT (126993)            | Transmitted to indicate the device presence on the network.           | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_HEAVE (127252)                 | Vertical distance relative to the average sea level.                  | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_POSITION_RAPID_UPDATE (129025) | Rapid update of latitude and longitude.                               | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_RATE_OF_TURN (127251)          | Rate of change of the heading.                                        | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_SYSTEM_TIME (126992)           | UTC time and date.                                                    | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_VESSEL_HEADING (127250)        | Vessel heading.                                                       | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
 
 ## NMEA 2000 Fast Packet Messages
 
@@ -45,8 +45,8 @@ The NMEA 2000 Fast Packet protocol is a transport mechanism designed to efficien
 
 The first frame transmitted uses 2 bytes to identify sequential Fast Packet parameter groups and sequential frames within a single parameter group transmission. The first byte contains a sequence counter to distinguish consecutive transmission of the same parameter groups and a frame counter set to frame zero. The second byte in the first frame identifies the total size of the parameter group to follow. Successive frames use just single data byte for the sequence counter and the frame counter.
 
-| Name (Log ID)                                               | Description                                                                | Firmware                                                  |
-|-------------------------------------------------------------|----------------------------------------------------------------------------|-----------------------------------------------------------|
-| SBG_ECAN_MSG_NMEA_2000_GNSS_POSITION_DATA (0x0DF80500)      | Position and GNSS fix status.                                              | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_GNSS_SATS_IN_VIEW (0x19FA0400)       | Detailed information about visible satellites, including PRN, elevation, azimuth, and signal strength (SNR). | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
-| SBG_ECAN_MSG_NMEA_2000_VESSEL_SPEED_COMPONENTS (0x09FE1200) | Longitudinal, transverse and sternward speed.                              | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| Name (PGN)                                              | Description                                                                | Firmware                                                  |
+|---------------------------------------------------------|----------------------------------------------------------------------------|-----------------------------------------------------------|
+| SBG_ECAN_MSG_NMEA_2000_GNSS_POSITION_DATA (129029)      | Position and GNSS fix status.                                              | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_GNSS_SATS_IN_VIEW (129540)       | Detailed information about visible satellites, including PRN, elevation, azimuth, and signal strength (SNR). | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |
+| SBG_ECAN_MSG_NMEA_2000_VESSEL_SPEED_COMPONENTS (130578) | Longitudinal, transverse and sternward speed.                              | ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-3.4-blue) |

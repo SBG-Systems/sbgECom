@@ -57,10 +57,20 @@ class SbgEComGnssHdtStatus(Enum):
 	INTERNAL_ERROR						= 2											# An internal error has occurred.
 	HEIGHT_LIMIT						= 3											# The height limit has been exceeded.
 
+class SbgEComGnssHdtBaselineStatus(Enum):
+	"""
+	GNSS HDT baseline validity status definitions.
+	"""
+
+	UNAVAILABLE							= 0											# No baseline validity information available.
+	VALID								= 1											# Baseline is valid and can be used.
+	INVALID								= 2											# Baseline is invalid and must not be used.
+
 STATUS_SHIFT							= 0											# Shift used to extract the GNSS HDT status part.
 STATUS_MASK								= 0x003F									# Mask used to keep only the GNSS HDT status part.
 
-BASELINE_VALID							= 0x0001 << 6								# Set to 1 if the baseline length field is filled and valid.
+BASELINE_STATUS_SHIFT					= 6											# Shift used to extract the baseline validity status part.
+BASELINE_STATUS_MASK					= 0x0003									# Mask used to keep only the baseline validity status part.
 
 @dataclass
 class SbgEComLogGnssHdt(SbgEComLog):
@@ -84,6 +94,7 @@ class SbgEComLogGnssHdt(SbgEComLog):
 
 	def __post_init__(self):
 		self.set_status(SbgEComGnssHdtStatus.INSUFFICIENT_OBS)
+		self.set_baseline_status(SbgEComGnssHdtBaselineStatus.UNAVAILABLE)
 
 	# To identifie either GNSS1Hdt or GNSS2Hdt.
 	log_id: int = field(default=None, init=False, repr=False)
@@ -174,6 +185,27 @@ class SbgEComLogGnssHdt(SbgEComLog):
 		self.status &= ~(STATUS_MASK << STATUS_SHIFT)
 		self.status |= (status.value&STATUS_MASK) << STATUS_SHIFT
 
+	def get_baseline_status(self) -> SbgEComGnssHdtBaselineStatus:
+		"""
+		Returns the true heading baseline validity status.
+
+		Returns:
+			SbgEComGnssHdtBaselineStatus:	The baseline validity status.
+		"""
+		return SbgEComGnssHdtBaselineStatus((self.status >> BASELINE_STATUS_SHIFT) & BASELINE_STATUS_MASK)
+
+	def set_baseline_status(self, status: SbgEComGnssHdtBaselineStatus):
+		"""
+		Set the true heading baseline validity status.
+
+		Args:
+			status (SbgEComGnssHdtBaselineStatus):	The baseline validity status to set.
+		"""
+		assert status.value <= BASELINE_STATUS_MASK
+
+		self.status &= ~(BASELINE_STATUS_MASK << BASELINE_STATUS_SHIFT)
+		self.status |= (status.value&BASELINE_STATUS_MASK) << BASELINE_STATUS_SHIFT
+
 	def heading_is_valid(self) -> bool:
 		"""
 		Returns true if the heading information is valid.
@@ -205,25 +237,26 @@ class SbgEComLogGnssHdt(SbgEComLog):
 		"""
 		Set if the baseline field is provided with a valid value.
 
-		Some GNSS receivers don't provide the baseline information between antenna 1 and 2.
-		Set this flag to false to report this.
+		Deprecated: use set_baseline_status instead.
 
 		Args:
 			is_valid (bool):				True if the baseline is valid.
 		"""
 		if is_valid:
-			self.status |= BASELINE_VALID
+			self.set_baseline_status(SbgEComGnssHdtBaselineStatus.VALID)
 		else:
-			self.status &= ~BASELINE_VALID
+			self.set_baseline_status(SbgEComGnssHdtBaselineStatus.UNAVAILABLE)
 
 	def baseline_is_valid(self) -> bool:
 		"""
 		Returns true if the baseline field is valid.
 
+		Deprecated: use get_baseline_status instead.
+
 		Returns:
 			bool:							True if the baseline field is valid or false otherwise.
 		"""
-		if (self.status & BASELINE_VALID) and (self.baseline > 0.0):
+		if (self.get_baseline_status() == SbgEComGnssHdtBaselineStatus.VALID) and (self.baseline > 0.0):
 			return True
 		else:
 			return False

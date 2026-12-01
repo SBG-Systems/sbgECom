@@ -74,6 +74,12 @@ QZSS_L2_USED							= (0x00000001 << 27)						# Set to 1 if QZSS L2C is used in s
 QZSS_L5_USED							= (0x00000001 << 28)						# Set to 1 if QZSS L5 is used in solution.
 QZSS_L6_USED							= (0x00000001 << 29)						# Set to 1 if QZSS L6 is used in solution.
 
+"""
+GNSS additional status definitions, since 6.1.
+"""
+TIME_SYNC								= (0x0001 << 12)							# Set if the PVT timestamp is accurately synchronized with GNSS/UTC time.
+TIME_INCONSISTENT						= (0x0001 << 13)							# Set if the GNSS reports inconsistent time information, which can indicate spoofing.
+
 class SbgEComGnssPosStatus(Enum):
 	"""
 	GNSS position status definitions.
@@ -182,6 +188,9 @@ class SbgEComLogGnssPos(SbgEComLog):
 	differential_age:					int		= np.iinfo(np.uint16).max			# Differential correction age in 0.01 seconds - set to 0xFFFF if differential are not used or not available.
 	num_sv_tracked:						int		= np.iinfo(np.uint8).max			# Number of space vehicles tracked by the GNSS - set to 0xFF if not available.
 	status_ext:							int		= 0									# Additional status for interference, spoofing and OSNMA.
+	nr_diag_reboots:					int		= 0									# Number of GNSS reboots triggered by abnormal operating conditions.
+	up_time:							int		= np.iinfo(np.uint32).max			# GNSS up time, in seconds - set to 0xFFFFFFFF if not available.
+	week_number:						int		= 0									# GNSS number of week since the first epoch (January 6, 1980) - set to 0 if not available.
 
 	def __post_init__(self):
 		self.set_status(SbgEComGnssPosStatus.INSUFFICIENT_OBS)
@@ -190,7 +199,7 @@ class SbgEComLogGnssPos(SbgEComLog):
 		self.set_spoofing_status(SbgEComGnssSpoofingStatus.UNKNOWN)
 		self.set_osnma_status(SbgEComGnssOsnmaStatus.DISABLED)
 
-	# To identifie either GNSS1Pos or GNSS2Pos.
+	# To identify either GNSS1Pos or GNSS2Pos.
 	log_id: int = field(default=None, init=False, repr=False)
 
 	def set_log_id(self, log_id: int):
@@ -241,6 +250,7 @@ class SbgEComLogGnssPos(SbgEComLog):
 			unpacked_data				= struct.unpack('<BI', payload[57:62])
 			self.num_sv_tracked			= unpacked_data[0]
 			self.status_ext				= unpacked_data[1]
+			should_continue				= True
 		else:
 			self.num_sv_tracked			= np.iinfo(np.uint8).max
 			self.status_ext				= 0
@@ -248,6 +258,26 @@ class SbgEComLogGnssPos(SbgEComLog):
 			self.set_ifm_status(SbgEComGnssIfmStatus.UNKNOWN)
 			self.set_spoofing_status(SbgEComGnssSpoofingStatus.UNKNOWN)
 			self.set_osnma_status(SbgEComGnssOsnmaStatus.DISABLED)
+			should_continue				= False
+
+		# Read additional fields added in version 5.6
+		if should_continue and (len(payload) - 62) >= 5:
+			unpacked_data				= struct.unpack('<BI', payload[62:67])
+			self.nr_diag_reboots		= unpacked_data[0]
+			self.up_time				= unpacked_data[1]
+			should_continue				= True
+		else:
+			self.nr_diag_reboots		= 0
+			self.up_time				= np.iinfo(np.uint32).max
+			should_continue				= False
+
+		# Read additional fields added in version 6.1
+		if should_continue and (len(payload) - 67) >= 2:
+			unpacked_data				= struct.unpack('<H', payload[67:69])
+			self.week_number			= unpacked_data[0]
+		else:
+			self.week_number			= 0
+			self.status_ext				|= TIME_SYNC
 
 	def write(self, buffer:bytearray):
 		"""
@@ -257,7 +287,7 @@ class SbgEComLogGnssPos(SbgEComLog):
 			buffer (bytearray):				Output stream buffer to write the log to.
 		"""
 		packed_data = struct.pack(
-			'<IIIdddffffBHHBI',
+			'<IIIdddffffBHHBIBIH',
 			self.time_stamp,
 			self.status,
 			self.time_of_week,
@@ -272,7 +302,10 @@ class SbgEComLogGnssPos(SbgEComLog):
 			self.base_station_id,
 			self.differential_age,
 			self.num_sv_tracked,
-			self.status_ext
+			self.status_ext,
+			self.nr_diag_reboots,
+			self.up_time,
+			self.week_number
 		)
 
 		buffer.extend(packed_data)
@@ -532,6 +565,9 @@ class SbgEComLogGnssPos(SbgEComLog):
 			f"{self.num_sv_used:>12}"
 			f"{self.base_station_id:>12}"
 			f"{self.differential_age:>12}"
+			f"{self.nr_diag_reboots:>12}"
+			f"{self.up_time:>12}"
+			f"{self.week_number:>12}"
 		)
 
 		return data
@@ -546,8 +582,8 @@ class SbgEComLogGnssPos(SbgEComLog):
 		"""
 		if file:
 			file.write(
-				f"{context.get_time_col_title():>12}{'status':>8}{'statusExt':>12}{'gpsTow':>12}{'latitude':>12}{'longitude':>12}{'altitude':>12}{'undulation':>12}{'latitudeStd':>12}{'longitudeStd':>12}{'altitudeStd':>12}{'numSvTracked':>12}{'numSvUsed':>12}{'baseStationId':>12}{'diffAge':>12}\n"
-				f"{context.get_time_unit():>12}{'(na)':>8}{'(na)':>12}{'(ms)':>12}{'(deg)':>12}{'(deg)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(na)':>12}{'(na)':>12}{'(na)':>12}{'(0.01s)':>12}\n"
+				f"{context.get_time_col_title():>12}{'status':>8}{'statusExt':>12}{'gpsTow':>12}{'latitude':>12}{'longitude':>12}{'altitude':>12}{'undulation':>12}{'latitudeStd':>12}{'longitudeStd':>12}{'altitudeStd':>12}{'numSvTracked':>12}{'numSvUsed':>12}{'baseStationId':>12}{'diffAge':>12}{'nrDiagReboots':>12}{'upTime':>12}{'weekNumber':>12}\n"
+				f"{context.get_time_unit():>12}{'(na)':>8}{'(na)':>12}{'(ms)':>12}{'(deg)':>12}{'(deg)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(m)':>12}{'(na)':>12}{'(na)':>12}{'(na)':>12}{'(0.01s)':>12}{'(na)':>12}{'(s)':>12}{'(na)':>12}\n"
 			)
 			file.flush()
 

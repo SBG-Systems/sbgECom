@@ -8,10 +8,12 @@
 //----------------------------------------------------------------------//
 //- Private definitions                                                -//
 //----------------------------------------------------------------------//
-#define SBG_ECOM_LOG_GNSS_HDT_STATUS_SHIFT      (0u)                    /*!< Shift used to extract the GNSS HDT status part. */
-#define SBG_ECOM_LOG_GNSS_HDT_STATUS_MASK       (0x003Fu)               /*!< Mask used to keep only the GNSS HDT status part. */
 
-#define SBG_ECOM_LOG_GNSS_HDT_BASELINE_VALID    (0x0001 << 6)           /*!< Set to 1 if the baseline length field is filled and valid. */
+#define SBG_ECOM_LOG_GNSS_HDT_STATUS_SHIFT          (0u)                /*!< Shift used to extract the GNSS HDT status part. */
+#define SBG_ECOM_LOG_GNSS_HDT_STATUS_MASK           (0x003Fu)           /*!< Mask used to keep only the GNSS HDT status part. */
+
+#define SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_SHIFT (6u)                /*!< Shift used to store the baseline validity status within the status field. */
+#define SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_MASK  (0x0003u)           /*!< Mask used to keep only the baseline validity status once shifted. */
 
 //----------------------------------------------------------------------//
 //- Public methods                                                     -//
@@ -29,6 +31,7 @@ void sbgEComLogGnssHdtZeroInit(SbgEComLogGnssHdt *pLogData)
     pLogData->numSvUsed         = UINT8_MAX;
 
     sbgEComLogGnssHdtSetStatus(pLogData, SBG_ECOM_GNSS_HDT_STATUS_INSUFFICIENT_OBS);
+    sbgEComLogGnssHdtSetBaselineStatus(pLogData, SBG_ECOM_GNSS_HDT_BASELINE_STATUS_UNAVAILABLE);
 }
 
 SbgErrorCode sbgEComLogGnssHdtReadFromStream(SbgEComLogGnssHdt *pLogData, SbgStreamBuffer *pStreamBuffer)
@@ -147,32 +150,20 @@ bool sbgEComLogGnssHdtPitchIsValid(const SbgEComLogGnssHdt *pLogData)
     }
 }
 
-void sbgEComLogGnssHdtSetBaseLineValid(SbgEComLogGnssHdt *pLogData, bool isValid)
+void sbgEComLogGnssHdtSetBaselineStatus(SbgEComLogGnssHdt *pLogData, SbgEComGnssHdtBaselineStatus status)
 {
     assert(pLogData);
+    assert(status <= SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_MASK);
 
-    if (isValid)
-    {
-        pLogData->status |= SBG_ECOM_LOG_GNSS_HDT_BASELINE_VALID;
-    }
-    else
-    {
-        pLogData->status &= ~SBG_ECOM_LOG_GNSS_HDT_BASELINE_VALID;
-    }
+    pLogData->status &= ~(SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_MASK << SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_SHIFT);
+    pLogData->status |= (uint16_t)((status & SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_MASK) << SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_SHIFT);
 }
 
-bool sbgEComLogGnssHdtBaseLineIsValid(const SbgEComLogGnssHdt *pLogData)
+SbgEComGnssHdtBaselineStatus sbgEComLogGnssHdtGetBaselineStatus(const SbgEComLogGnssHdt *pLogData)
 {
     assert(pLogData);
 
-    if ( (pLogData->status & SBG_ECOM_LOG_GNSS_HDT_BASELINE_VALID) && (pLogData->baseline > 0.0f) )
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    return (SbgEComGnssHdtBaselineStatus)((pLogData->status >> SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_SHIFT) & SBG_ECOM_LOG_GNSS_HDT_BASELINE_STATUS_MASK);
 }
 
 bool sbgEComLogGnssHdtNumSvTrackedIsValid(const SbgEComLogGnssHdt *pLogData)
@@ -225,4 +216,25 @@ SbgErrorCode sbgEComBinaryLogParseGpsHdtData(SbgStreamBuffer *pStreamBuffer, Sbg
 SbgErrorCode sbgEComBinaryLogWriteGpsHdtData(SbgStreamBuffer *pStreamBuffer, const SbgEComLogGnssHdt *pLogData)
 {
     return sbgEComLogGnssHdtWriteToStream(pLogData, pStreamBuffer);
+}
+
+void sbgEComLogGnssHdtSetBaseLineValid(SbgEComLogGnssHdt *pLogData, bool isValid)
+{
+    assert(pLogData);
+
+    sbgEComLogGnssHdtSetBaselineStatus(pLogData, isValid ? SBG_ECOM_GNSS_HDT_BASELINE_STATUS_VALID : SBG_ECOM_GNSS_HDT_BASELINE_STATUS_UNAVAILABLE);
+}
+
+bool sbgEComLogGnssHdtBaseLineIsValid(const SbgEComLogGnssHdt *pLogData)
+{
+    assert(pLogData);
+
+    if ((sbgEComLogGnssHdtGetBaselineStatus(pLogData) == SBG_ECOM_GNSS_HDT_BASELINE_STATUS_VALID) && (pLogData->baseline > 0.0f))
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
 }

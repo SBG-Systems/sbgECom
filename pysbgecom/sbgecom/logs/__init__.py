@@ -20,6 +20,8 @@ from .sbgecom_log_ekf_rot_accel import SbgEComLogEkfRotAccel
 
 from .sbgecom_log_ekf_air_data import SbgEComLogEkfAirData
 
+from .sbgecom_log_ekf_water_data import SbgEComLogEkfWaterData
+
 from .sbgecom_log_ekf_status import SbgEComLogEkfStatus, SbgEComEkfStatusSolutionType, SbgEComEkfStatusNavSafety, SbgEComEkfStatusSpoofing
 
 from .sbgecom_log_ship_motion import SbgEComLogShipMotion
@@ -65,3 +67,5 @@ from .sbgecom_log_session_info import SbgEComLogSessionInfo
 from .sbgecom_log_velocity import SbgEComLogVelocity
 
 from .sbgecom_log_position import SbgEComLogPosition
+
+from .sbgecom_log_rest_api_action import SbgEComLogRestApiAction

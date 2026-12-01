@@ -112,7 +112,7 @@ SbgErrorCode sbgEComLogPositionWriteToStream(const SbgEComLogPosition *pLogData,
 void sbgEComLogPositionSetPositionType(SbgEComLogPosition *pLogData, SbgEComPositionType posType);
 
 /*!
- * Returns the position type.
+ * Return the position type.
  *
  * \param[in]   pLogData                    Log instance.
  * \return                                  The position type.
@@ -128,7 +128,7 @@ SbgEComPositionType sbgEComLogPositionGetPositionType(const SbgEComLogPosition *
 void sbgEComLogPositionSetTimeType(SbgEComLogPosition *pLogData, SbgEComAidingTimeType timeType);
 
 /*!
- * Returns the position time type.
+ * Return the position time type.
  *
  * \param[in]   pLogData                    Log instance.
  * \return                                  The time type.

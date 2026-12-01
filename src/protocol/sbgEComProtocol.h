@@ -110,6 +110,7 @@ struct _SbgEComProtocol
     SbgInterface                        *pLinkedInterface;                          /*!< Associated interface used by the protocol to read/write bytes. */
     uint8_t                              rxBuffer[SBG_ECOM_MAX_BUFFER_SIZE];        /*!< The reception buffer. */
     size_t                               rxBufferSize;                              /*!< The current reception buffer size in bytes. */
+    uint32_t                             lastRxTimestampMs;                         /*!< Timestamp of the last received data, in milliseconds. */
     size_t                               discardSize;                               /*!< Number of bytes to discard on the next receive attempt. */
     uint8_t                              nextLargeTxId;                             /*!< Transfer ID of the next large send. */
 

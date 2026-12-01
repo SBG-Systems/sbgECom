@@ -41,6 +41,7 @@ from dataclasses import dataclass
 
 # Local application
 from . import SbgEComLog
+from sbgecom.defs.sbgecom_defs_aiding import SbgEComAidingTime
 
 @dataclass
 class SbgEComLogDepth(SbgEComLog):
@@ -55,15 +56,18 @@ class SbgEComLogDepth(SbgEComLog):
 	PRESSURE_ABS_VALID					= (0x0001 << 1)							# Set to 1 if the pressure field is filled and valid.
 	ALTITUDE_VALID						= (0x0001 << 2)							# Set to 1 if the depth altitude field is filled and valid.
 
+	"""Timestamp time type has been added in 6.2."""
+	TIME_TYPE_SHIFT						= (3)									# Shift used to extract the depth time type part.
+
 	name										= "depth"						# Log name.
 
 	"""
 	Class members.
 	"""
-	time_stamp:							int		= None							# Time in us since the sensor power up.
-	status:								int		= None							# Magnetometer status bitmask.
-	pressure_abs:						float	= None							# Raw absolute pressure measured by the depth sensor in Pascals.
-	altitude:							float	= None							# Altitude computed from depth sensor in meters and positive upward.
+	time_stamp:							int		= None							# Time in us since the INS power up OR measurement delay in us OR GPS time of the week in ms.
+	status:								int		= None							# Depth status bitmask.
+	pressure:							float	= None							# Hydrostatic pressure measured by the depth sensor in Pascals.
+	depth:								float	= None							# Depth computed in meters and positive downward.
 
 	def read(self, payload: bytearray):
 		"""
@@ -75,8 +79,8 @@ class SbgEComLogDepth(SbgEComLog):
 		unpacked_data					= struct.unpack('<IHff', payload)
 		self.time_stamp					= unpacked_data[0]
 		self.status						= unpacked_data[1]
-		self.pressure_abs				= unpacked_data[2]
-		self.altitude					= unpacked_data[3]
+		self.pressure					= unpacked_data[2]
+		self.depth						= unpacked_data[3]
 
 	def write(self, buffer: bytearray):
 		"""
@@ -89,11 +93,32 @@ class SbgEComLogDepth(SbgEComLog):
 			'<IHff',
 			self.time_stamp,
 			self.status,
-			self.pressure_abs,
-			self.altitude
+			self.pressure,
+			self.depth
 		)
 
 		buffer.extend(packed_data)
+
+	def get_time_type(self) -> SbgEComAidingTime.Type:
+		"""
+		Return the depth time type.
+
+		Returns:
+			SbgEComLogTime.Type:			The time type.
+		"""
+		return SbgEComAidingTime.Type((self.status >> self.TIME_TYPE_SHIFT) & SbgEComAidingTime.TYPE_MASK)
+
+	def set_time_type(self, time_type: SbgEComAidingTime.Type):
+		"""
+		Set the depth time type.
+
+		Args:
+			time_type (SbgEComLogTime.Type): The time type to set.
+		"""
+		assert isinstance(time_type, SbgEComAidingTime.Type)
+
+		self.status &= ~(SbgEComAidingTime.TYPE_MASK << self.TIME_TYPE_SHIFT)
+		self.status |= ((time_type.value & SbgEComAidingTime.TYPE_MASK) << self.TIME_TYPE_SHIFT)
 
 	def get_values(self, context) -> str:
 		"""
@@ -107,8 +132,8 @@ class SbgEComLogDepth(SbgEComLog):
 		"""
 		data = (
 			f"{context.fmt_status(self.status):>12}"
-			f"{self.pressure_abs:>12.6f}"
-			f"{self.altitude:>12.6f}"
+			f"{self.pressure:>12.6f}"
+			f"{self.depth:>12.6f}"
 		)
 
 		return data

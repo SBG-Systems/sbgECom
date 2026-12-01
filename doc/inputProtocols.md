@@ -18,6 +18,8 @@ The following sbgECom logs are accepted based on the aiding configuration:
 | -------------------------------------------------------- | -------------------------------------------------------------- |
 | [SBG_ECOM_LOG_MAG (04)](#SBG_ECOM_LOG_MAG)               | Used to inject magnetometer data.                              |
 | [SBG_ECOM_LOG_AIR_DATA (36)](#SBG_ECOM_LOG_AIR_DATA)     | Used to inject external barometric altitude and true airspeed. |
+| [SBG_ECOM_LOG_USBL (37)](#SBG_ECOM_LOG_USBL)             | Used to inject external USBL aiding information.               |
+| [SBG_ECOM_LOG_DEPTH (47)](#SBG_ECOM_LOG_DEPTH)           | Used to inject external depth aiding information.              |
 | [SBG_ECOM_LOG_VELOCITY_1 (58)](#SBG_ECOM_LOG_VELOCITY_X) | Used to inject external velocity aiding information.           |
 | [SBG_ECOM_LOG_POSITION_1 (62)](#SBG_ECOM_LOG_POSITION_X) | Used to inject external position aiding information.           |
 

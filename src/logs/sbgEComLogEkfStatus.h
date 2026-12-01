@@ -76,10 +76,6 @@ extern "C" {
 #define SBG_EKF_STATUS_AIDING_GENERIC_VEL1_USED         (0x00000001u << 18)     /*!< Set if generic velocity 1 is used in the solution. */
 #define SBG_EKF_STATUS_AIDING_GENERIC_POS1_USED         (0x00000001u << 19)     /*!< Set if generic position 1 is used in the solution. */
 
-//----------------------------------------------------------------------//
-//- Structure definitions                                              -//
-//----------------------------------------------------------------------//
-
 /*!
  * Solution types.
  */
@@ -106,6 +102,9 @@ typedef enum _SbgEComEkfStatusSolutionType
     SBG_EKF_STATUS_SOLUTION_TYPE_NAV_AIRSPEED           = 18,                   /*!< Full INS solution using true airspeed. */
     SBG_EKF_STATUS_SOLUTION_TYPE_NAV_VEL1               = 19,                   /*!< Full INS solution using generic velocity 1. */
     SBG_EKF_STATUS_SOLUTION_TYPE_NAV_POS1               = 20,                   /*!< Full INS solution using generic position 1. */
+    SBG_EKF_STATUS_SOLUTION_TYPE_NAV_BARO               = 21,                   /*!< Full INS solution using barometric altitude. */
+    SBG_EKF_STATUS_SOLUTION_TYPE_NAV_DEPTH              = 22,                   /*!< Full INS solution using depth. */
+    SBG_EKF_STATUS_SOLUTION_TYPE_NAV_KNOWN_POINT_FIX    = 23,                   /*!< Full INS solution using known-point fix. */
 } SbgEComEkfStatusSolutionType;
 
 /*!
@@ -129,6 +128,10 @@ typedef enum _SbgEComEkfStatusSpoofing
     SBG_EKF_STATUS_SPOOFING_INDICATED       = 2,                                /*!< One spoofing detector indicated potential spoofing event. */
     SBG_EKF_STATUS_SPOOFING_CONFIRMED       = 3,                                /*!< Multiple indications of spoofing. */
 } SbgEComEkfStatusSpoofing;
+
+//----------------------------------------------------------------------//
+//- Structure definitions                                              -//
+//----------------------------------------------------------------------//
 
 /*!
  * Stores EKF filter status data.

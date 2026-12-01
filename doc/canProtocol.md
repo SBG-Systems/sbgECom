@@ -1003,7 +1003,7 @@ The `SBG_ECAN_MSG_GPSX_POS_MON` message provides receiver monitoring information
 
 - **Message Name (ID):** `SBG_ECAN_MSG_GPS1_POS_MON (0x17C)`, `SBG_ECAN_MSG_GPS2_POS_MON (0x18C)`
 - **Compatibility:** All products with GNSS capability
-- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.1-blue) ![HPINS](https://img.shields.io/badge/HPINS-6.3-blue)
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-6.3-blue)
 - **Payload Size:** 5 bytes
 
 | Field            | Description                                                                            | Scaling | Unit  | Format | Size | Offset |

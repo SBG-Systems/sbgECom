@@ -8,7 +8,7 @@
  *
  * \copyright       Copyright (C) 2007-2026, SBG Systems SAS. All rights reserved.
  * \beginlicense    The MIT license
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
@@ -26,7 +26,7 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
- * 
+ *
  * \endlicense
  */
 
@@ -56,6 +56,16 @@ typedef enum _SbgEComGnssHdtStatus
     SBG_ECOM_GNSS_HDT_STATUS_HEIGHT_LIMIT       = 3                             /*!< The height limit has been exceeded. */
 } SbgEComGnssHdtStatus;
 
+/*!
+ * GNSS HDT baseline validity status definitions.
+ */
+typedef enum _SbgEComGnssHdtBaselineStatus
+{
+    SBG_ECOM_GNSS_HDT_BASELINE_STATUS_UNAVAILABLE   = 0,                        /*!< No baseline validity information available. */
+    SBG_ECOM_GNSS_HDT_BASELINE_STATUS_VALID         = 1,                        /*!< Baseline is valid and can be used. */
+    SBG_ECOM_GNSS_HDT_BASELINE_STATUS_INVALID       = 2                         /*!< Baseline is invalid and must not be used. */
+} SbgEComGnssHdtBaselineStatus;
+
 //----------------------------------------------------------------------//
 //- Log structure definitions                                          -//
 //----------------------------------------------------------------------//
@@ -83,14 +93,14 @@ typedef struct _SbgEComLogGnssHdt
 
 /*!
  * Zero initialize the message struct.
- * 
+ *
  * \param[out]  pLogData                    Structure instance to zero init.
  */
 void sbgEComLogGnssHdtZeroInit(SbgEComLogGnssHdt *pLogData);
 
 /*!
  * Parse data for the SBG_ECOM_LOG_GPS#_HDT message and fill the corresponding structure.
- * 
+ *
  * \param[out]  pLogData                    Log structure instance to fill.
  * \param[in]   pStreamBuffer               Input stream buffer to read the log from.
  * \return                                  SBG_NO_ERROR if a valid log has been read from the stream buffer.
@@ -112,7 +122,7 @@ SbgErrorCode sbgEComLogGnssHdtWriteToStream(const SbgEComLogGnssHdt *pLogData, S
 
 /*!
  * Set the true heading solution status.
- * 
+ *
  * \param[in]   pLogData            Log instance.
  * \param[in]   status              The solution status to set.
  */
@@ -120,7 +130,7 @@ void sbgEComLogGnssHdtSetStatus(SbgEComLogGnssHdt *pLogData, SbgEComGnssHdtStatu
 
 /*!
  * Returns the true heading solution status.
- * 
+ *
  * \param[in]   pLogData            Log instance.
  * \return                          The true heading solution status.
  */
@@ -136,7 +146,7 @@ bool sbgEComLogGnssHdtHeadingIsValid(const SbgEComLogGnssHdt *pLogData);
 
 /*!
  * Returns true if the pitch information is valid.
- * 
+ *
  * Some GNSS receivers don't provide pitch information between antenna 1 and 2.
  * This methods checks if a valid pitch measurement is available with
  * an associated standard deviation.
@@ -147,23 +157,20 @@ bool sbgEComLogGnssHdtHeadingIsValid(const SbgEComLogGnssHdt *pLogData);
 bool sbgEComLogGnssHdtPitchIsValid(const SbgEComLogGnssHdt *pLogData);
 
 /*!
- * Set if the baseline field is provided with a valid value.
- * 
- * Some GNSS receivers don't provide the baseline information between antenna 1 and 2.
- * Set this flag to false to report this.
- * 
- * \param[in]   pLogData            Log instance.
- * \param[in]   isValid             true if the baseline is valid.
- */
-void sbgEComLogGnssHdtSetBaseLineValid(SbgEComLogGnssHdt *pLogData, bool isValid);
-
-/*!
- * Returns true if the baseline field is valid. 
+ * Set the true heading baseline validity status.
  *
  * \param[in]   pLogData            Log instance.
- * \return                          true if the baseline field is valid or false otherwise.
+ * \param[in]   status              The baseline validity status to set.
  */
-bool sbgEComLogGnssHdtBaseLineIsValid(const SbgEComLogGnssHdt *pLogData);
+void sbgEComLogGnssHdtSetBaselineStatus(SbgEComLogGnssHdt *pLogData, SbgEComGnssHdtBaselineStatus status);
+
+/*!
+ * Returns the true heading baseline validity status.
+ *
+ * \param[in]   pLogData            Log instance.
+ * \return                          The true heading baseline validity status.
+ */
+SbgEComGnssHdtBaselineStatus sbgEComLogGnssHdtGetBaselineStatus(const SbgEComLogGnssHdt *pLogData);
 
 /*!
  * Returns true if the numSvTracked field is valid.
@@ -202,6 +209,9 @@ SBG_DEPRECATED(SbgEComGnssHdtStatus sbgEComLogGpsHdtGetStatus(uint32_t status));
 
 SBG_DEPRECATED(SbgErrorCode sbgEComBinaryLogParseGpsHdtData(SbgStreamBuffer *pStreamBuffer, SbgEComLogGnssHdt *pLogData));
 SBG_DEPRECATED(SbgErrorCode sbgEComBinaryLogWriteGpsHdtData(SbgStreamBuffer *pStreamBuffer, const SbgEComLogGnssHdt *pLogData));
+
+SBG_DEPRECATED(void sbgEComLogGnssHdtSetBaseLineValid(SbgEComLogGnssHdt *pLogData, bool isValid));
+SBG_DEPRECATED(bool sbgEComLogGnssHdtBaseLineIsValid(const SbgEComLogGnssHdt *pLogData));
 
 #ifdef __cplusplus
 }

@@ -96,6 +96,8 @@ It briefly describe which parameters are contained in each output log.
 | [SBG_ECOM_LOG_EKF_AIR_DATA (61)](#SBG_ECOM_LOG_EKF_AIR_DATA)             | Air velocity in NED navigation frame.                                                  |
 | [SBG_ECOM_LOG_POSITION_1 (62)](#SBG_ECOM_LOG_POSITION_X)                 | Generic 3D position aiding measurement in navigation frame.                            |
 | [SBG_ECOM_LOG_EKF_STATUS (63)](#SBG_ECOM_LOG_EKF_STATUS)                 | Kalman filter specific statuses.                                                       |
+| [SBG_ECOM_LOG_REST_API_ACTION (66)](#SBG_ECOM_LOG_REST_API_ACTION)       | REST API specific actions.                                                             |
+| [SBG_ECOM_LOG_EKF_WATER_DATA (67)](#SBG_ECOM_LOG_EKF_WATER_DATA)         | Water current estimation data in NED navigation frame.                                 |
 
 ## Messages Availability
 
@@ -218,6 +220,25 @@ A new session info message is transmitted every minute, allowing the host to ret
 | PAGE_COUNT  | Total number of chunks in the current transmission.      | -    | uint16 | 2          | 2      |
 | DATA_SIZE   | Size in bytes for the DATA field.                        | -    | uint16 | 2          | 4      |
 | DATA        | JSON data chunk, part of the full JSON message.          | -    | char[] | [0-64]     | 6      |
+
+### SBG_ECOM_LOG_REST_API_ACTION (66) {#SBG_ECOM_LOG_REST_API_ACTION}
+
+This log stores control REST API actions to keep a trace of user-triggered events.
+
+- **Message Name (ID):** `SBG_ECOM_LOG_REST_API_ACTION (66)`
+- **Compatibility:** INS capable products
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-7.0-blue)
+- **Payload Size:** Variable (up to 4086)
+
+| Field          | Description                             | Unit | Format | Size       | Offset     |
+|----------------|-----------------------------------------|------|--------|------------|------------|
+| TIME_STAMP     | Time since the sensor was powered up    | µs   | uint32 | 4          | 0          |
+| STATUS_CODE    | Status code returned by the REST API    | -    | uint16 | 2          | 4          |
+| ENDPOINT       | REST API endpoint that was called       | -    | char[] | [0-256]    | 6          |
+| CONTENT        | JSON payload sent by the user           | -    | char[] | [0-3824]   |            |
+
+> [!NOTE]
+> ENDPOINT and CONTENT are serialized as null-terminated C strings. The terminating null character ('\0') is used to delimit each string in the payload.
 
 ## Status and Time
 
@@ -966,7 +987,7 @@ This message reports the status of the INS solution produced by the Extended Kal
 
 - **Message Name (ID):** `SBG_ECOM_LOG_EKF_STATUS (63)`
 - **Compatibility:** INS-capable products
-- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.1-blue) ![HPINS](https://img.shields.io/badge/HPINS-7.0-blue)
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-7.0-blue)
 - **Payload Size:** 18 bytes
 
 | Field                 | Description                                                                           | Unit | Format | Size | Offset |
@@ -1012,27 +1033,30 @@ INS solution type combining the INS operating mode and the primary aiding used t
 
 | Value | Name                                               | Description                                                                                                  |
 |-------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| 0     | SBG_EKF_STATUS_SOL_TYPE_INVALID                    | EKF is not initialized. All outputs are invalid.                                                             |
-| 1     | SBG_EKF_STATUS_SOL_TYPE_VG                         | Vertical gyro mode with roll and pitch estimated from the vertical reference.                                |
-| 2     | SBG_EKF_STATUS_SOL_TYPE_AHRS                       | AHRS mode with roll, pitch, and heading estimated from magnetometers, dual-GNSS heading, or gyro-compassing. |
-| 3     | SBG_EKF_STATUS_SOL_TYPE_NAV_INERTIAL               | Full INS solution using inertial data only.                                                                  |
-| 4     | SBG_EKF_STATUS_SOL_TYPE_NAV_MOTION_CONSTRAINT      | Full INS solution using vehicle motion constraints.                                                          |
-| 5     | SBG_EKF_STATUS_SOL_TYPE_NAV_ZUPT                   | Full INS solution using Zero Velocity Updates (ZUPT).                                                        |
-| 6     | SBG_EKF_STATUS_SOL_TYPE_NAV_GNSS_VEL               | Full INS solution using GNSS velocity.                                                                       |
-| 7     | SBG_EKF_STATUS_SOL_TYPE_NAV_GNSS_UNKNOWN           | Full INS solution using GNSS position of unknown type.                                                       |
-| 8     | SBG_EKF_STATUS_SOL_TYPE_NAV_SINGLE_POINT           | Full INS solution using GNSS single-point position.                                                          |
-| 9     | SBG_EKF_STATUS_SOL_TYPE_NAV_DGPS                   | Full INS solution using GNSS DGPS position.                                                                  |
-| 10    | SBG_EKF_STATUS_SOL_TYPE_NAV_SBAS                   | Full INS solution using GNSS SBAS position.                                                                  |
-| 11    | SBG_EKF_STATUS_SOL_TYPE_NAV_RTK_FLOAT              | Full INS solution using GNSS RTK float position.                                                             |
-| 12    | SBG_EKF_STATUS_SOL_TYPE_NAV_RTK_FIXED              | Full INS solution using GNSS RTK fixed position.                                                             |
-| 13    | SBG_EKF_STATUS_SOL_TYPE_NAV_PPP_FLOAT              | Full INS solution using GNSS PPP float position.                                                             |
-| 14    | SBG_EKF_STATUS_SOL_TYPE_NAV_PPP_FIXED              | Full INS solution using GNSS PPP fixed position.                                                             |
-| 15    | SBG_EKF_STATUS_SOL_TYPE_NAV_ODO                    | Full INS solution using odometer velocity.                                                                   |
-| 16    | SBG_EKF_STATUS_SOL_TYPE_NAV_DVL                    | Full INS solution using DVL velocity.                                                                        |
-| 17    | SBG_EKF_STATUS_SOL_TYPE_NAV_USBL                   | Full INS solution using USBL position.                                                                       |
-| 18    | SBG_EKF_STATUS_SOL_TYPE_NAV_AIRSPEED               | Full INS solution using true airspeed.                                                                       |
-| 19    | SBG_EKF_STATUS_SOL_TYPE_NAV_GENERIC_VEL1           | Full INS solution using generic velocity 1.                                                                  |
-| 20    | SBG_EKF_STATUS_SOL_TYPE_NAV_GENERIC_POS1           | Full INS solution using generic position 1.                                                                  |
+| 0     | SBG_EKF_STATUS_SOLUTION_TYPE_INVALID               | EKF is not initialized. All outputs are invalid.                                                             |
+| 1     | SBG_EKF_STATUS_SOLUTION_TYPE_VG                    | Vertical gyro mode with roll and pitch estimated from the vertical reference.                                |
+| 2     | SBG_EKF_STATUS_SOLUTION_TYPE_AHRS                  | AHRS mode with roll, pitch, and heading estimated from magnetometers, dual-GNSS heading, or gyro-compassing. |
+| 3     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_INERTIAL          | Full INS solution using inertial data only.                                                                  |
+| 4     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_MOTION_CONSTRAINT | Full INS solution using vehicle motion constraints.                                                          |
+| 5     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_ZUPT              | Full INS solution using Zero Velocity Updates (ZUPT).                                                        |
+| 6     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_GNSS_VEL          | Full INS solution using GNSS velocity.                                                                       |
+| 7     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_GNSS_UNKNOWN      | Full INS solution using GNSS position of unknown type.                                                       |
+| 8     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_SINGLE_POINT      | Full INS solution using GNSS single-point position.                                                          |
+| 9     | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_DGPS              | Full INS solution using GNSS DGPS position.                                                                  |
+| 10    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_SBAS              | Full INS solution using GNSS SBAS position.                                                                  |
+| 11    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_RTK_FLOAT         | Full INS solution using GNSS RTK float position.                                                             |
+| 12    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_RTK_FIXED         | Full INS solution using GNSS RTK fixed position.                                                             |
+| 13    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_PPP_FLOAT         | Full INS solution using GNSS PPP float position.                                                             |
+| 14    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_PPP_FIXED         | Full INS solution using GNSS PPP fixed position.                                                             |
+| 15    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_ODO               | Full INS solution using odometer velocity.                                                                   |
+| 16    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_DVL               | Full INS solution using DVL velocity.                                                                        |
+| 17    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_USBL              | Full INS solution using USBL position.                                                                       |
+| 18    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_AIRSPEED          | Full INS solution using true airspeed.                                                                       |
+| 19    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_VEL1              | Full INS solution using generic velocity 1.                                                                  |
+| 20    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_POS1              | Full INS solution using generic position 1.                                                                  |
+| 21    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_BARO              | Full INS solution using barometric altitude.                                                                 |
+| 22    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_DEPTH             | Full INS solution using depth.                                                                               |
+| 23    | SBG_EKF_STATUS_SOLUTION_TYPE_NAV_KNOWN_POINT_FIX   | Full INS solution using known-point fix.                                                                     |
 
 #### SPOOFING_STATUS {#SPOOFING_STATUS}
 
@@ -1079,13 +1103,32 @@ Indicates which aiding sources are currently used by the EKF solution.
 | 14  | SBG_EKF_STATUS_AIDING_USBL_USED                   | Set if USBL position is used in the solution.                     |
 | 15  | SBG_EKF_STATUS_AIDING_DEPTH_USED                  | Set if depth is used in the solution.                             |
 | 16  | SBG_EKF_STATUS_AIDING_AIRSPEED_USED               | Set if true airspeed is used in the solution.                     |
-| 17  | SBG_EKF_STATUS_AIDING_BARO_ALT_USED               | Set if barometric altitude is used in the solution.               |
+| 17  | SBG_EKF_STATUS_AIDING_BARO_USED                   | Set if barometric altitude is used in the solution.               |
 | 18  | SBG_EKF_STATUS_AIDING_GENERIC_VEL1_USED           | Set if generic velocity 1 is used in the solution.                |
 | 19  | SBG_EKF_STATUS_AIDING_GENERIC_POS1_USED           | Set if generic position 1 is used in the solution.                |
 
 > [!NOTE]
 > The *Used in Solution* flags use a 1 s timeout mechanism for easier interpretation.  
 > For example, `SBG_EKF_STATUS_AIDING_ODO_USED` remains set for 1 second after the odometer was last used in the solution.
+
+### SBG_ECOM_LOG_EKF_WATER_DATA (67) {#SBG_ECOM_LOG_EKF_WATER_DATA}
+
+This log provides estimated water current velocity in the North, East, Down (NED) navigation frame.
+
+- **Message Name (ID):** `SBG_ECOM_LOG_EKF_WATER_DATA (67)`
+- **Compatibility:** INS capable products
+- **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-4.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-7.0-blue)
+- **Payload Size:** 28 bytes
+
+| Field              | Description                                                        | Unit  | Format | Size | Offset |
+|--------------------|--------------------------------------------------------------------|-------|--------|------|--------|
+| TIME_STAMP         | Time since the sensor was powered up.                              | µs    | uint32 | 4    | 0      |
+| VELOCITY_N         | Water current velocity in the North direction.                     | m/s   | float  | 4    | 4      |
+| VELOCITY_E         | Water current velocity in the East direction.                      | m/s   | float  | 4    | 8      |
+| VELOCITY_D         | Water current velocity in the Down direction.                      | m/s   | float  | 4    | 12     |
+| VELOCITY_N_STD_DEV | Water current velocity standard deviation in the North direction.  | m/s   | float  | 4    | 16     |
+| VELOCITY_E_STD_DEV | Water current velocity standard deviation in the East direction.   | m/s   | float  | 4    | 20     |
+| VELOCITY_D_STD_DEV | Water current velocity standard deviation in the Down direction.   | m/s   | float  | 4    | 24     |
 ## Surge, Sway, Heave
 
 This section covers output measurements specific to marine applications, including Surge, Sway, and Heave.
@@ -1217,30 +1260,30 @@ The timestamp reflects the actual time of the GNSS velocity data, independent of
 - **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-1.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-1.0-blue)
 - **Payload Size:** 44 bytes
 
-| Field           | Description                                                                         | Unit  | Format  | Size | Offset |
-|-----------------|-------------------------------------------------------------------------------------|-------|---------|------|--------|
-| TIME_STAMP      | Time since sensor was powered up                                                    | µs    | uint32  | 4    | 0      |
-| STATUS_TYPE     | Velocity solution type and status (see [GPS_VEL_STATUS_TYPE](#GPS_VEL_STATUS_TYPE)) | -     | uint32  | 4    | 4      |
-| TOW             | GPS Time of Week                                                                    | ms    | uint32  | 4    | 8      |
-| VEL_N           | Velocity in North direction                                                         | m/s   | float   | 4    | 12     |
-| VEL_E           | Velocity in East direction                                                          | m/s   | float   | 4    | 16     |
-| VEL_D           | Velocity in Down direction                                                          | m/s   | float   | 4    | 20     |
-| VEL_ACC_N       | 1σ Accuracy in North direction                                                      | m/s   | float   | 4    | 24     |
-| VEL_ACC_E       | 1σ Accuracy in East direction                                                       | m/s   | float   | 4    | 28     |
-| VEL_ACC_D       | 1σ Accuracy in Down direction                                                       | m/s   | float   | 4    | 32     |
-| COURSE          | True direction of motion over ground                                                | °     | float   | 4    | 36     |
-| COURSE_ACC      | 1σ course accuracy                                                                  | °     | float   | 4    | 40     |
+| Field           | Description                                                                           | Unit  | Format  | Size | Offset |
+|-----------------|---------------------------------------------------------------------------------------|-------|---------|------|--------|
+| TIME_STAMP      | Time since sensor was powered up                                                      | µs    | uint32  | 4    | 0      |
+| STATUS_TYPE     | Velocity solution type and status (see [GNSS_VEL_STATUS_TYPE](#GNSS_VEL_STATUS_TYPE)) | -     | uint32  | 4    | 4      |
+| TOW             | GPS Time of Week                                                                      | ms    | uint32  | 4    | 8      |
+| VEL_N           | Velocity in North direction                                                           | m/s   | float   | 4    | 12     |
+| VEL_E           | Velocity in East direction                                                            | m/s   | float   | 4    | 16     |
+| VEL_D           | Velocity in Down direction                                                            | m/s   | float   | 4    | 20     |
+| VEL_ACC_N       | 1σ Accuracy in North direction                                                        | m/s   | float   | 4    | 24     |
+| VEL_ACC_E       | 1σ Accuracy in East direction                                                         | m/s   | float   | 4    | 28     |
+| VEL_ACC_D       | 1σ Accuracy in Down direction                                                         | m/s   | float   | 4    | 32     |
+| COURSE          | True direction of motion over ground                                                  | °     | float   | 4    | 36     |
+| COURSE_ACC      | 1σ course accuracy                                                                    | °     | float   | 4    | 40     |
 
-#### Status and Solution Type Field {#GPS_VEL_STATUS_TYPE}
+#### Status and Solution Type Field {#GNSS_VEL_STATUS_TYPE}
 
 The `STATUS_TYPE` field provides both the GNSS velocity solution status and the type of computed velocity, encoded as two separate enumerations.
 
-| Bits   | Type  | Name                     | Description                                                      |
-|--------|-------|--------------------------|------------------------------------------------------------------|
-| [0-5]  | Enum  | SBG_ECOM_GPS_VEL_STATUS  | The GPS velocity status (see [GPS_VEL_STATUS](#GPS_VEL_STATUS)). |
-| [6-11] | Enum  | SBG_ECOM_GPS_VEL_TYPE    | The GPS velocity type (see [GPS_VEL_STATUS](#GPS_VEL_STATUS)).   |
+| Bits   | Type  | Name                     | Description                                                        |
+|--------|-------|--------------------------|--------------------------------------------------------------------|
+| [0-5]  | Enum  | SBG_ECOM_GNSS_VEL_STATUS | The GPS velocity status (see [GNSS_VEL_STATUS](#GNSS_VEL_STATUS)). |
+| [6-11] | Enum  | SBG_ECOM_GNSS_VEL_TYPE   | The GPS velocity type (see [GNSS_VEL_STATUS](#GNSS_VEL_STATUS)).   |
 
-##### GNSS Velocity Status Enumeration {#GPS_VEL_STATUS}
+##### GNSS Velocity Status Enumeration {#GNSS_VEL_STATUS}
 
 Indicates the general status of the GNSS regarding velocity computation.
 
@@ -1251,7 +1294,7 @@ Indicates the general status of the GNSS regarding velocity computation.
 | 2     | SBG_ECOM_VEL_INTERNAL_ERROR  | An internal error has occurred.              |
 | 3     | SBG_ECOM_VEL_LIMIT           | Velocity limit exceeded.                     |
 
-##### GNSS Velocity Type Enumeration {#GPS_VEL_TYPE}
+##### GNSS Velocity Type Enumeration {#GNSS_VEL_TYPE}
 
 Specifies the type of the computed velocity solution.
 
@@ -1268,17 +1311,17 @@ Specifies the type of the computed velocity solution.
 ### GNSS Position {#SBG_ECOM_LOG_GPSX_POS}
 
 This section provides position information from the primary or secondary GNSS receiver.  
-The timestamp indicates the actual GPS position data time, not synchronized with the main processing loop.
+The timestamp indicates the actual GNSS position data time, not synchronized with the main processing loop.
 
 - **Message Name (ID):** `SBG_ECOM_LOG_GPS1_POS (14)`, `SBG_ECOM_LOG_GPS2_POS (17)`
 - **Compatibility:** INS capable products
 - **Firmware:** ![ELLIPSE](https://img.shields.io/badge/ELLIPSE-1.0-blue) ![HPINS](https://img.shields.io/badge/HPINS-1.0-blue)
-- **Payload Size:** 67 bytes
+- **Payload Size:** 69 bytes
 
 | Field               | Description                                                                                | Unit  | Format  | Size | Offset |
 |---------------------|--------------------------------------------------------------------------------------------|-------|---------|------|--------|
 | TIME_STAMP          | Time since the sensor was powered up                                                       | µs    | uint32  | 4    | 0      |
-| STATUS_TYPE         | Position solution type and status (see [GPS_POS_STATUS_TYPE](#GPS_POS_STATUS_TYPE))        | -     | uint32  | 4    | 4      |
+| STATUS_TYPE         | Position solution type and status (see [GNSS_POS_STATUS_TYPE](#GNSS_POS_STATUS_TYPE))      | -     | uint32  | 4    | 4      |
 | TOW                 | GNSS Time of Week                                                                          | ms    | uint32  | 4    | 8      |
 | LATITUDE            | Latitude, positive North                                                                   | °     | double  | 8    | 12     |
 | LONGITUDE           | Longitude, positive East                                                                   | °     | double  | 8    | 20     |
@@ -1291,42 +1334,46 @@ The timestamp indicates the actual GPS position data time, not synchronized with
 | BASE_STATION_ID     | ID of the DGPS/RTK base station in use - 0xFFFF if N/A (since v1.4)                        | -     | uint16  | 2    | 53     |
 | DIFF_AGE            | Differential data age - 0xFFFF if N/A (since v1.4)                                         | 0.01s | uint16  | 2    | 55     |
 | NUM_SV_TRACKED      | Number of tracked SV - 0xFF if N/A (since v4.0)                                            | -     | uint8   | 1    | 57     |
-| STATUS_EXT          | Interference/spoofing status (see [GPS_POS_STATUS_EXT](#GPS_POS_STATUS_EXT)). (since v4.0) | -     | uint32  | 4    | 58     |
-| NR_DIAG_REBOOTS     | Number of GNSS reboots triggered by abnormal operating conditions. (since v5.6)            | -     | uint8   | 1    | 62     |
+| STATUS_EXT          | Additional status (see [GNSS_POS_STATUS_EXT](#GNSS_POS_STATUS_EXT)). (since v4.0)          | -     | uint32  | 4    | 58     |
+| NR_DIAG_REBOOTS     | Number of GNSS reboots triggered by abnormal operating conditions - 0 if N/A. (since v5.6) | -     | uint8   | 1    | 62     |
 | UP_TIME             | GNSS up time, in seconds - 0xFFFFFFFF if N/A. (since v5.6)                                 | s     | uint32  | 4    | 63     |
+| WEEK_NUMBER         | GNSS Number of Week, since January 6, 1980 - 0 if N/A. (since v6.1)                        | -     | uint16  | 2    | 67     |
+
+> [!NOTE]
+> The Time of Week and number of week values are reported directly by the GNSS receiver.
 
 > [!NOTE]
 > The GNSS receiver may be rebooted by the software if abnormal operating conditions are detected (e.g. interference or spoofing detection). Reboots triggered by normal user actions, including configuration changes or firmware updates, are not included in the counter.
 
-#### Status and Solution Type Field {#GPS_POS_STATUS_TYPE}
+#### Status and Solution Type Field {#GNSS_POS_STATUS_TYPE}
 
 The `STATUS_TYPE` field provides both the GNSS position solution status and the type of computed position, encoded as two separate enumerations.  
 It also includes bitmasks to reports which signals are being used to compute the solution.
 
-| Bits   | Type  | Name                            | Description                                                         |
-|--------|-------|---------------------------------|---------------------------------------------------------------------|
-| [0-5]  | Enum  | SBG_ECOM_GPS_POS_STATUS         | GNSS position status (see [GPS_POS_STATUS](#GPS_POS_STATUS))        |
-| [6-11] | Enum  | SBG_ECOM_GPS_POS_TYPE           | GNSS position type (see [GPS_POS_TYPE](#GPS_POS_TYPE))              |
-| 12     | Mask  | SBG_ECOM_GPS_POS_GPS_L1_USED    | Set if GPS L1CA/L1P is used in the solution                         |
-| 13     | Mask  | SBG_ECOM_GPS_POS_GPS_L2_USED    | Set if GPS L2P/L2C is used in the solution                          |
-| 14     | Mask  | SBG_ECOM_GPS_POS_GPS_L5_USED    | Set if GPS L5 is used in the solution                               |
-| 15     | Mask  | SBG_ECOM_GPS_POS_GLO_L1_USED    | Set if GLONASS L1CA is used in the solution                         |
-| 16     | Mask  | SBG_ECOM_GPS_POS_GLO_L2_USED    | Set if GLONASS L2C/L2P is used in the solution                      |
-| 17     | Mask  | SBG_ECOM_GPS_POS_GLO_L3_USED    | Set if GLONASS L3 is used in the solution                           |
-| 18     | Mask  | SBG_ECOM_GPS_POS_GAL_E1_USED    | Set if Galileo E1 is used in the solution                           |
-| 19     | Mask  | SBG_ECOM_GPS_POS_GAL_E5A_USED   | Set if Galileo E5a is used in the solution                          |
-| 20     | Mask  | SBG_ECOM_GPS_POS_GAL_E5B_USED   | Set if Galileo E5b is used in the solution                          |
-| 21     | Mask  | SBG_ECOM_GPS_POS_GAL_E5ALT_USED | Set if Galileo E5 AltBoc is used in the solution                    |
-| 22     | Mask  | SBG_ECOM_GPS_POS_GAL_E6_USED    | Set if Galileo E6 is used in the solution                           |
-| 23     | Mask  | SBG_ECOM_GPS_POS_BDS_B1_USED    | Set if BeiDou B1 is used in the solution                            |
-| 24     | Mask  | SBG_ECOM_GPS_POS_BDS_B2_USED    | Set if BeiDou B2 is used in the solution                            |
-| 25     | Mask  | SBG_ECOM_GPS_POS_BDS_B3_USED    | Set if BeiDou B3 is used in the solution                            |
-| 26     | Mask  | SBG_ECOM_GPS_POS_QZSS_L1_USED   | Set if QZSS L1CA is used in the solution                            |
-| 27     | Mask  | SBG_ECOM_GPS_POS_QZSS_L2_USED   | Set if QZSS L2C is used in the solution                             |
-| 28     | Mask  | SBG_ECOM_GPS_POS_QZSS_L5_USED   | Set if QZSS L5 is used in the solution                              |
-| 29     | Mask  | SBG_ECOM_GPS_POS_QZSS_L6_USED   | Set if QZSS L6 is used in the solution                              |
+| Bits   | Type  | Name                             | Description                                                         |
+|--------|-------|----------------------------------|---------------------------------------------------------------------|
+| [0-5]  | Enum  | SBG_ECOM_GNSS_POS_STATUS         | GNSS position status (see [GNSS_POS_STATUS](#GNSS_POS_STATUS))      |
+| [6-11] | Enum  | SBG_ECOM_GNSS_POS_TYPE           | GNSS position type (see [GNSS_POS_TYPE](#GNSS_POS_TYPE))            |
+| 12     | Mask  | SBG_ECOM_GNSS_POS_GPS_L1_USED    | Set if GPS L1CA/L1P is used in the solution                         |
+| 13     | Mask  | SBG_ECOM_GNSS_POS_GPS_L2_USED    | Set if GPS L2P/L2C is used in the solution                          |
+| 14     | Mask  | SBG_ECOM_GNSS_POS_GPS_L5_USED    | Set if GPS L5 is used in the solution                               |
+| 15     | Mask  | SBG_ECOM_GNSS_POS_GLO_L1_USED    | Set if GLONASS L1CA is used in the solution                         |
+| 16     | Mask  | SBG_ECOM_GNSS_POS_GLO_L2_USED    | Set if GLONASS L2C/L2P is used in the solution                      |
+| 17     | Mask  | SBG_ECOM_GNSS_POS_GLO_L3_USED    | Set if GLONASS L3 is used in the solution                           |
+| 18     | Mask  | SBG_ECOM_GNSS_POS_GAL_E1_USED    | Set if Galileo E1 is used in the solution                           |
+| 19     | Mask  | SBG_ECOM_GNSS_POS_GAL_E5A_USED   | Set if Galileo E5a is used in the solution                          |
+| 20     | Mask  | SBG_ECOM_GNSS_POS_GAL_E5B_USED   | Set if Galileo E5b is used in the solution                          |
+| 21     | Mask  | SBG_ECOM_GNSS_POS_GAL_E5ALT_USED | Set if Galileo E5 AltBoc is used in the solution                    |
+| 22     | Mask  | SBG_ECOM_GNSS_POS_GAL_E6_USED    | Set if Galileo E6 is used in the solution                           |
+| 23     | Mask  | SBG_ECOM_GNSS_POS_BDS_B1_USED    | Set if BeiDou B1 is used in the solution                            |
+| 24     | Mask  | SBG_ECOM_GNSS_POS_BDS_B2_USED    | Set if BeiDou B2 is used in the solution                            |
+| 25     | Mask  | SBG_ECOM_GNSS_POS_BDS_B3_USED    | Set if BeiDou B3 is used in the solution                            |
+| 26     | Mask  | SBG_ECOM_GNSS_POS_QZSS_L1_USED   | Set if QZSS L1CA is used in the solution                            |
+| 27     | Mask  | SBG_ECOM_GNSS_POS_QZSS_L2_USED   | Set if QZSS L2C is used in the solution                             |
+| 28     | Mask  | SBG_ECOM_GNSS_POS_QZSS_L5_USED   | Set if QZSS L5 is used in the solution                              |
+| 29     | Mask  | SBG_ECOM_GNSS_POS_QZSS_L6_USED   | Set if QZSS L6 is used in the solution                              |
 
-##### GNSS Position Status Enumeration {#GPS_POS_STATUS}
+##### GNSS Position Status Enumeration {#GNSS_POS_STATUS}
 
 Specifies the type of the computed velocity solution.
 
@@ -1337,7 +1384,7 @@ Specifies the type of the computed velocity solution.
 | 2     | SBG_ECOM_POS_INTERNAL_ERROR    | An internal error has occurred                 |
 | 3     | SBG_ECOM_POS_HEIGHT_LIMIT      | The height limit has been exceeded             |
 
-##### GNSS Position Type Enumeration {#GPS_POS_TYPE}
+##### GNSS Position Type Enumeration {#GNSS_POS_TYPE}
 
 Specifies the type of the computed velocity solution.
 
@@ -1358,22 +1405,37 @@ Specifies the type of the computed velocity solution.
 > [!NOTE]
 > Ensure that both the GNSS position solution status and type are checked to validate the output position data.
 
-##### STATUS_EXT Definition {#GPS_POS_STATUS_EXT}
+##### STATUS_EXT Definition {#GNSS_POS_STATUS_EXT}
 
-The `STATUS_EXT` field provides additional status details, including interference monitoring and spoofing detection.
+The `STATUS_EXT` field provides additional status details, including timing status, interference monitoring and spoofing detection.  
 The field encodes several enumerations as described below:
 
-| Bits   | Type  | Name                          | Description                                                                                  |
-|--------|-------|-------------------------------|----------------------------------------------------------------------------------------------|
-| [0-3]  | Enum  | SBG_ECOM_GNSS_IFM_STATUS      | GNSS interference monitoring and mitigation (see [GNSS_IFM_STATUS](#GNSS_IFM_STATUS)).       |
-| [4-7]  | Enum  | SBG_ECOM_GNSS_SPOOFING_STATUS | GNSS spoofing monitoring and mitigation (see [GNSS_SPOOFING_STATUS](#GNSS_SPOOFING_STATUS)). |
-| [8-11] | Enum  | SBG_ECOM_GNSS_OSNMA_STATUS    | Galileo OSNMA authentication status (see [GNSS_OSNMA_STATUS](#GNSS_OSNMA_STATUS)).           |
+| Bits   | Type  | Name                                | Description                                                                                                                                                |
+|--------|-------|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [0-3]  | Enum  | SBG_ECOM_GNSS_IFM_STATUS            | GNSS interference monitoring and mitigation (see [GNSS_IFM_STATUS](#GNSS_IFM_STATUS)).                                                                     |
+| [4-7]  | Enum  | SBG_ECOM_GNSS_SPOOFING_STATUS       | GNSS spoofing monitoring and mitigation (see [GNSS_SPOOFING_STATUS](#GNSS_SPOOFING_STATUS)).                                                               |
+| [8-11] | Enum  | SBG_ECOM_GNSS_OSNMA_STATUS          | Galileo OSNMA authentication status (see [GNSS_OSNMA_STATUS](#GNSS_OSNMA_STATUS)).                                                                         |
+| 12     | Mask  | SBG_ECOM_GNSS_POS_TIME_SYNC         | Set when the PVT timeStamp is accurately synchronized to GNSS/UTC time. Set to 1 when unavailable on logs produced before v6.1                             |
+| 13     | Mask  | SBG_ECOM_GNSS_POS_TIME_INCONSISTENT | Set when the GNSS receiver reports timing information inconsistent with the system time reference. Set to 0 when unavailable on logs produced before v6.1. |
+
+> [!NOTE]
+> `SBG_ECOM_GNSS_POS_TIME_SYNC` indicates whether the PVT `timeStamp` can be used as an accurate GNSS/UTC time reference.  
+> If this flag is cleared, the `timeStamp` is only approximate and must not be used as an absolute GNSS/UTC time reference.
+>
+> If `SBG_ECOM_GNSS_POS_TIME_INCONSISTENT` is set, the GNSS receiver reports timing information inconsistent with the system time reference.  
+> In this case, `SBG_ECOM_GNSS_POS_TIME_SYNC` is always cleared. This condition can notably occur during GNSS time spoofing.
+
+
+> [!CAUTION]
+> For logs produced before v6.1, `SBG_ECOM_GNSS_POS_TIME_SYNC` is always set and `SBG_ECOM_GNSS_POS_TIME_INCONSISTENT` is always cleared because these statuses were not available.
+>
+> Therefore, these flags must not be used to assess GNSS/UTC time synchronization or consistency on legacy logs.
 
 ##### Interference Monitoring Status Enumeration {#GNSS_IFM_STATUS}
 
 | Value | Name                           | Description                                                             |
 |-------|--------------------------------|-------------------------------------------------------------------------|
-| 0     | IFM_STATUS_ERROR               | The interference monitoring system is in error and not operational      |
+| 0     | IFM_STATUS_ERROR               | Interference monitoring system error, not operational                   |
 | 1     | IFM_STATUS_UNKNOWN             | Interference monitoring is disabled or not available                    |
 | 2     | IFM_STATUS_CLEAN               | Interference monitored and the environment is clean                     |
 | 3     | IFM_STATUS_MITIGATED           | Interference detected and mitigated, PVT is valid                       |
@@ -1403,7 +1465,7 @@ The field encodes several enumerations as described below:
 ### GNSS True Heading {#SBG_ECOM_LOG_GPSX_HDT}
 
 Provides true heading data from the primary or secondary dual antenna GNSS receiver.  
-The timestamp represents the actual time of the GPS true heading data.
+The timestamp represents the actual time of the GNSS true heading data.
 
 - **Message Name (ID):** `SBG_ECOM_LOG_GPS1_HDT (15)`, `SBG_ECOM_LOG_GPS2_HDT (18)`
 - **Compatibility:** INS capable products
@@ -1413,7 +1475,7 @@ The timestamp represents the actual time of the GPS true heading data.
 | Field            | Description                                                                       | Unit  | Format  | Size | Offset |
 |------------------|-----------------------------------------------------------------------------------|-------|---------|------|--------|
 | TIME_STAMP       | Time since the sensor was powered up                                              | µs    | uint32  | 4    | 0      |
-| STATUS           | GNSS True Heading status (see [GPS_HDT_STATUS_BIT](#GPS_HDT_STATUS_BIT))          | -     | uint16  | 2    | 4      |
+| STATUS           | GNSS True Heading status (see [GNSS_HDT_STATUS_BIT](#GNSS_HDT_STATUS_BIT))        | -     | uint16  | 2    | 4      |
 | TOW              | GPS Time of Week                                                                  | ms    | uint32  | 4    | 6      |
 | TRUE_HEADING     | True heading angle (0 to 360°)                                                    | °     | float   | 4    | 10     |
 | TRUE_HEADING_ACC | 1σ True heading estimated accuracy (0 to 360°)                                    | °     | float   | 4    | 14     |
@@ -1423,16 +1485,19 @@ The timestamp represents the actual time of the GPS true heading data.
 | NUM_SV_TRACKED   | Number of space vehicles tracked for true heading - 0xFF if N/A (since v4.0)      | -     | uint8   | 1    | 30     |
 | NUM_SV_USED      | Number of SV used in true heading solution - 0xFF if N/A (since v4.0)             | -     | uint8   | 1    | 31     |
 
-#### Status and Validity {#GPS_HDT_STATUS_BIT}
+#### Status and Validity {#GNSS_HDT_STATUS_BIT}
 
 The `STATUS` field indicates the status of the GNSS true heading solution along with additional validity information.
 
-| Bits  | Type  | Name                             | Description                                                      |
-|-------|-------|----------------------------------|------------------------------------------------------------------|
-| [0-5] | Enum  | SBG_ECOM_GPS_HDT_STATUS          | GNSS true heading status (see [GPS_HDT_STATUS](#GPS_HDT_STATUS)) |
-|   6   | Mask  | SBG_ECOM_GPS_HDT_BASELINE_VALID  | Set if the baseline length field is valid                        |
+| Bits  | Type  | Name                             | Description                                                                                       |
+|-------|-------|----------------------------------|---------------------------------------------------------------------------------------------------|
+| [0-5] | Enum  | SBG_ECOM_GNSS_HDT_STATUS          | GNSS true heading status (see [GNSS_HDT_STATUS](#GNSS_HDT_STATUS))                               |
+| [6-7] | Enum  | SBG_ECOM_GNSS_HDT_BASELINE_STATUS | Baseline validity status (see [GNSS_HDT_BASELINE_STATUS](#GNSS_HDT_BASELINE_STATUS)), since v6.1 |
 
-##### GNSS True Heading Status Enumeration {#GPS_HDT_STATUS}
+> [!NOTE]
+> bit 6 remains backward compatible with the legacy `SBG_ECOM_GPS_HDT_BASELINE_VALID` flag. It is set if and only if the status is `VALID`.
+
+##### GNSS True Heading Status Enumeration {#GNSS_HDT_STATUS}
 
 | Value | Name                         | Description                                        |
 |-------|------------------------------|----------------------------------------------------|
@@ -1440,6 +1505,14 @@ The `STATUS` field indicates the status of the GNSS true heading solution along 
 | 1     | SBG_ECOM_HDT_INSUFFICIENT_OBS| Not enough valid SV to compute a solution          |
 | 2     | SBG_ECOM_HDT_INTERNAL_ERROR  | An internal error has occurred                     |
 | 3     | SBG_ECOM_HDT_HEIGHT_LIMIT    | The height limit has been exceeded                 |
+
+##### GNSS True Heading Baseline Status Enumeration {#GNSS_HDT_BASELINE_STATUS}
+
+| Value | Name                              | Description                                          |
+|-------|-----------------------------------|------------------------------------------------------|
+| 0     | SBG_ECOM_HDT_BASELINE_UNAVAILABLE | No baseline validity information available           |
+| 1     | SBG_ECOM_HDT_BASELINE_VALID       | Baseline is valid and can be used                    |
+| 2     | SBG_ECOM_HDT_BASELINE_INVALID     | Baseline is invalid and must not be used             |
 
 ### GNSS Raw Data {#SBG_ECOM_LOG_GPSX_RAW}
 
@@ -1747,61 +1820,81 @@ The timestamp indicates the actual time of the DVL velocity data, rather than be
 ### SBG_ECOM_LOG_DEPTH (47) {#SBG_ECOM_LOG_DEPTH}
 
 This log captures pressure and depth information from a subsea depth sensor.  
-The timestamp reflects the actual time of the depth measurement, rather than being synchronized with the main loop.
+
+This log serves both as an input and output:
+ - It is used to inject external depth aiding information into the INS.
+ - The unit can send this log when new depth information is received and processed.
+
+**Timestamp Considerations:**
+When used as an input for external depth aiding, the `TIME_STAMP` field can represent:
+ - The INS internal time since the INS was powered up (in µs).
+ - A measurement delay to apply on the message reception and processing time (in µs).
+ - A GPS time of the week (in ms).
+
+You can control the type of supplied time with the `DEPTH_STATUS` field.
 
 - **Message Name (ID):** `SBG_ECOM_LOG_DEPTH (47)`
 - **Compatibility:** High Performance INS
 - **Firmware:** ![HPINS](https://img.shields.io/badge/HPINS-6.3-blue)
 - **Payload Size:** 14 bytes
 
-| Field         | Description                                                     | Unit  | Format | Size | Offset |
-|---------------|-----------------------------------------------------------------|-------|--------|------|--------|
-| TIME_STAMP    | Time since the sensor was powered up or measurement delay       | µs    | uint32 | 4    | 0      |
-| DEPTH_STATUS  | Depth sensor status bitmask (see [DEPTH_STATUS](#DEPTH_STATUS)) | -     | uint16 | 2    | 4      |
-| PRESSURE      | Hydrostatic pressure measured                                   | Pa    | float  | 4    | 6      |
-| DEPTH         | Measured depth, positive downward                               | m     | float  | 4    | 10     |
+| Field         | Description                                                     | Unit     | Format | Size | Offset |
+|---------------|-----------------------------------------------------------------|----------|--------|------|--------|
+| TIME_STAMP    | Time since the INS was powered up or delay or GPS TOW.          | µs or ms | uint32 | 4    | 0      |
+| DEPTH_STATUS  | Depth sensor status bitmask (see [DEPTH_STATUS](#DEPTH_STATUS)) | -        | uint16 | 2    | 4      |
+| PRESSURE      | Hydrostatic pressure measured                                   | Pa       | float  | 4    | 6      |
+| DEPTH         | Measured depth, positive downward                               | m        | float  | 4    | 10     |
 
 #### DEPTH_STATUS Definition {#DEPTH_STATUS}
 
-| Bit | Name                              | Description                                                      |
-|-----|-----------------------------------|------------------------------------------------------------------|
-| 0   | SBG_ECOM_DEPTH_TIME_IS_DELAY      | Set if the timestamp represents a delay instead of absolute time |
-| 1   | SBG_ECOM_DEPTH_PRESSURE_VALID     | Set if the hydrostatic pressure field is valid                   |
-| 2   | SBG_ECOM_DEPTH_ALTITUDE_VALID     | Set if the depth field is valid                                  |
+| Bit   | Name                              | Description                                                                               |
+|-------|-----------------------------------|-------------------------------------------------------------------------------------------|
+| 0     | SBG_ECOM_DEPTH_TIME_IS_DELAY      | Set if the timestamp represents a delay instead of absolute time                          |
+| 1     | SBG_ECOM_DEPTH_PRESSURE_VALID     | Set if the hydrostatic pressure field is valid                                            |
+| 2     | SBG_ECOM_DEPTH_ALTITUDE_VALID     | Set if the depth field is valid                                                           |
+| [3-5] | SBG_ECOM_DEPTH_TIME_TYPE          | Indicates the DEPTH time type (added in v6.2) (see [AIDING_TIME_TYPE](#AIDING_TIME_TYPE)) |
 
 ### SBG_ECOM_LOG_USBL (37) {#SBG_ECOM_LOG_USBL}
 
 This log retrieves the position information as determined by a USBL (Ultra-Short Baseline) beacon.
-The timestamp represents the time at which the USBL message was received.
+
+This log serves both as an input and output:
+ - It is used to inject external USBL aiding information into the INS.
+ - The unit can send this log when new USBL information is received and processed.
+
+**Timestamp Considerations:**
+When used as an input for external USBL aiding, the `TIME_STAMP` field can represent:
+ - The INS internal time since the INS was powered up (in µs).
+ - A measurement delay to apply on the message reception and processing time (in µs).
+ - A GPS time of the week (in ms).
+
+You can control the type of supplied time with the `USBL_STATUS` field.
 
 - **Message Name (ID):** `SBG_ECOM_LOG_USBL (37)`
 - **Compatibility:** High Performance INS
 - **Firmware:** ![HPINS](https://img.shields.io/badge/HPINS-6.3-blue)
 - **Payload Size:** 42 bytes
 
-| Field            | Description                                                    | Unit   | Format | Size | Offset |
-|------------------|----------------------------------------------------------------|--------|--------|------|--------|
-| TIME_STAMP       | Time since the sensor was powered up                           | µs     | uint32 | 4    | 0      |
-| USBL_STATUS      | USBL system status bitmask (see [USBL_STATUS](#USBL_STATUS))   | -      | uint16 | 2    | 4      |
-| LATITUDE         | Latitude in degrees, positive north                            | °      | double | 8    | 6      |
-| LONGITUDE        | Longitude in degrees, positive east                            | °      | double | 8    | 14     |
-| DEPTH            | Depth below mean sea level, positive down                      | m      | float  | 4    | 22     |
-| LATITUDE_STD     | 1σ standard deviation of latitude accuracy                     | m      | float  | 4    | 26     |
-| LONGITUDE_STD    | 1σ standard deviation of longitude accuracy                    | m      | float  | 4    | 30     |
-| DEPTH_STD        | 1σ standard deviation of depth accuracy                        | m      | float  | 4    | 34     |
-| INFORMATION_AGE  | Age of the USBL measurement at processing time                 | µs     | uint32 | 4    | 38     |
+| Field            | Description                                                    | Unit     | Format | Size | Offset |
+|------------------|----------------------------------------------------------------|----------|--------|------|--------|
+| TIME_STAMP       | Time since the INS was powered up or delay or GPS TOW          | µs or ms | uint32 | 4    | 0      |
+| USBL_STATUS      | USBL system status bitmask (see [USBL_STATUS](#USBL_STATUS))   | -        | uint16 | 2    | 4      |
+| LATITUDE         | Latitude in degrees, positive north                            | °        | double | 8    | 6      |
+| LONGITUDE        | Longitude in degrees, positive east                            | °        | double | 8    | 14     |
+| DEPTH            | Depth below mean sea level, positive down                      | m        | float  | 4    | 22     |
+| LATITUDE_STD     | 1σ standard deviation of latitude accuracy                     | m        | float  | 4    | 26     |
+| LONGITUDE_STD    | 1σ standard deviation of longitude accuracy                    | m        | float  | 4    | 30     |
+| DEPTH_STD        | 1σ standard deviation of depth accuracy                        | m        | float  | 4    | 34     |
+| INFORMATION_AGE  | Age of the USBL measurement at processing time                 | µs       | uint32 | 4    | 38     |
 
 #### USBL_STATUS Definition {#USBL_STATUS}
 
-| Bit | Name                         | Description                                                        |
-|-----|------------------------------|--------------------------------------------------------------------|
-| 0   | SBG_ECOM_USBL_TIME_SYNC      | Set if the USBL data is accurately time-synchronized               |
-| 1   | SBG_ECOM_USBL_POSITION_VALID | Set if the USBL data represents a valid 2D position                |
-| 2   | SBG_ECOM_USBL_DEPTH_VALID    | Set if the USBL data has valid depth information                   |
-
-> [!NOTE]
-> USBL aiding is not currently supported by the INS filter.
-> However, the unit can accept external USBL aiding data and log it for later post-processing.
+| Bit   | Name                         | Description                                                                             |
+|-------|------------------------------|-----------------------------------------------------------------------------------------|
+| 0     | SBG_ECOM_USBL_TIME_SYNC      | Set if the USBL data is accurately time-synchronized                                    |
+| 1     | SBG_ECOM_USBL_POSITION_VALID | Set if the USBL data represents a valid 2D position                                     |
+| 2     | SBG_ECOM_USBL_DEPTH_VALID    | Set if the USBL data has valid depth information                                        |
+| [3-5] | SBG_ECOM_USBL_TIME_TYPE      | Indicates the USBL time type (added in v6.1) (see [AIDING_TIME_TYPE](#AIDING_TIME_TYPE))|
 
 ### SBG_ECOM_LOG_VELOCITY_X {#SBG_ECOM_LOG_VELOCITY_X}
 

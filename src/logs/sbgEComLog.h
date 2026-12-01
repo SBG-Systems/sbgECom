@@ -51,19 +51,21 @@
 #include "sbgEComLogDvl.h"
 #include "sbgEComLogEkf.h"
 #include "sbgEComLogEkfRotAccel.h"
+#include "sbgEComLogEkfStatus.h"
+#include "sbgEComLogEkfWaterData.h"
 #include "sbgEComLogEvent.h"
 #include "sbgEComLogGnssDop.h"
 #include "sbgEComLogGnssHdt.h"
 #include "sbgEComLogGnssPos.h"
 #include "sbgEComLogGnssVel.h"
 #include "sbgEComLogImu.h"
-#include "sbgEComLogEkfStatus.h"
 #include "sbgEComLogMag.h"
 #include "sbgEComLogMagCalib.h"
 #include "sbgEComLogOdometer.h"
 #include "sbgEComLogPosition.h"
 #include "sbgEComLogPtp.h"
 #include "sbgEComLogRawData.h"
+#include "sbgEComLogRestApiAction.h"
 #include "sbgEComLogSat.h"
 #include "sbgEComLogSessionInfo.h"
 #include "sbgEComLogShipMotion.h"
@@ -94,11 +96,11 @@ typedef union _SbgEComLogUnion
     SbgEComLogEkfNav                ekfNavData;         /*!< Stores data for the SBG_ECOM_LOG_EKF_NAV message. */
     SbgEComLogEkfVelBody            ekfVelBody;         /*!< Stores data for the SBG_ECOM_LOG_EKF_VEL_BODY message. */
     SbgEComLogEkfRotAccel           ekfRotAccel;        /*!< Stores either SBG_ECOM_LOG_EKF_ROT_ACCEL_BODY or SBG_ECOM_LOG_EKF_ROT_ACCEL_NED. */
-    SbgEComLogShipMotion            shipMotionData;     /*!< Stores data for the SBG_ECOM_LOG_SHIP_MOTION or SBG_ECOM_LOG_SHIP_MOTION_HP message. */
+    SbgEComLogShipMotion            shipMotionData;     /*!< Stores data for the SBG_ECOM_LOG_SHIP_MOTION or SBG_ECOM_LOG_SHIP_MOTION_HP messages. */
     SbgEComLogOdometer              odometerData;       /*!< Stores data for the SBG_ECOM_LOG_ODO_VEL message. */
     SbgEComLogPtp                   ptpData;            /*!< Stores data for the SBG_ECOM_LOG_PTP_STATUS message. */
     SbgEComLogUtc                   utcData;            /*!< Stores data for the SBG_ECOM_LOG_UTC_TIME message. */
-    SbgEComLogGnssPos               gpsPosData;         /*!< Stores data for the SBG_ECOM_LOG_GPS_POS message. */
+    SbgEComLogGnssPos               gpsPosData;         /*!< Stores data for the SBG_ECOM_LOG_GPS#_POS message. */
     SbgEComLogGnssVel               gpsVelData;         /*!< Stores data for the SBG_ECOM_LOG_GPS#_VEL message. */
     SbgEComLogGnssHdt               gpsHdtData;         /*!< Stores data for the SBG_ECOM_LOG_GPS#_HDT message. */
     SbgEComLogGnssDop               gpsDopData;         /*!< Stores data for the SBG_ECOM_LOG_GPS#_DOP message. */
@@ -106,7 +108,7 @@ typedef union _SbgEComLogUnion
     SbgEComLogRawData               rtcmRawData;        /*!< Stores data for the SBG_ECOM_LOG_RTCM_RAW message. */
     SbgEComLogMag                   magData;            /*!< Stores data for the SBG_ECOM_LOG_MAG message. */
     SbgEComLogMagCalib              magCalibData;       /*!< Stores data for the SBG_ECOM_LOG_MAG_CALIB message. */
-    SbgEComLogDvl                   dvlData;            /*!< Stores data for the SBG_ECOM_LOG_DVL_BOTTOM_TRACK message. */
+    SbgEComLogDvl                   dvlData;            /*!< Stores data for the SBG_ECOM_LOG_DVL_BOTTOM_TRACK or SBG_ECOM_LOG_DVL_WATER_TRACK messages. */
     SbgEComLogAirData               airData;            /*!< Stores data for the SBG_ECOM_LOG_AIR_DATA message. */
     SbgEComLogUsbl                  usblData;           /*!< Stores data for the SBG_ECOM_LOG_USBL message. */
     SbgEComLogDepth                 depthData;          /*!< Stores data for the SBG_ECOM_LOG_DEPTH message */
@@ -118,8 +120,10 @@ typedef union _SbgEComLogUnion
     SbgEComLogVibMonFft             vibMonFft;          /*!< Stores data for the SBG_ECOM_LOG_VIB_MON_FFT message. */
     SbgEComLogVibMonReport          vibMonReport;       /*!< Stores data for the SBG_ECOM_LOG_VIB_MON_REPORT message. */
     SbgEComLogEkfAirData            ekfAirData;         /*!< Stores data for the SBG_ECOM_LOG_EKF_AIR_DATA message. */
+    SbgEComLogEkfWaterData          ekfWaterData;       /*!< Stores data for the SBG_ECOM_LOG_EKF_WATER_DATA message. */
     SbgEComLogPosition              positionData;       /*!< Stores data for the SBG_ECOM_LOG_POSITION_# message. */
     SbgEComLogEkfStatus             ekfStatusData;      /*!< Stores data for the SBG_ECOM_LOG_EKF_STATUS message. */
+    SbgEComLogRestApiAction         restApiActData;     /*!< Stores data for the SBG_ECOM_LOG_REST_API_ACTION message. */
 
     /* Fast logs */
     SbgEComLogImuFastLegacy         fastImuData;        /*!< Stores Fast IMU Data for 1KHz output */

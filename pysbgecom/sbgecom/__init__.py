@@ -43,6 +43,7 @@ from sbgecom.logs import (
 	SbgEComLogEkfQuat,
 	SbgEComLogEkfRotAccel,
 	SbgEComLogEkfVelBody,
+	SbgEComLogEkfWaterData,
 	SbgEComLogEvent,
 	SbgEComLogGnssDop,
 	SbgEComLogGnssHdt,

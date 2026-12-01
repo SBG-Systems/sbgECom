@@ -88,13 +88,13 @@ typedef enum _SbgEComLog
 
     SBG_ECOM_LOG_SHIP_MOTION                = 9,        /*!< Heave, surge and sway and accelerations on each axis. */
 
-    SBG_ECOM_LOG_GPS1_VEL                   = 13,       /*!< GPS velocities from primary or secondary GPS receiver */
-    SBG_ECOM_LOG_GPS1_POS                   = 14,       /*!< GPS positions from primary or secondary GPS receiver */
-    SBG_ECOM_LOG_GPS1_HDT                   = 15,       /*!< GPS true heading from dual antenna system */
+    SBG_ECOM_LOG_GPS1_VEL                   = 13,       /*!< GNSS 1 velocity log data. */
+    SBG_ECOM_LOG_GPS1_POS                   = 14,       /*!< GNSS 1 position log data. */
+    SBG_ECOM_LOG_GPS1_HDT                   = 15,       /*!< GNSS 1 true heading log data. */
 
-    SBG_ECOM_LOG_GPS2_VEL                   = 16,       /*!< GPS 2 velocity log data. */
-    SBG_ECOM_LOG_GPS2_POS                   = 17,       /*!< GPS 2 position log data. */
-    SBG_ECOM_LOG_GPS2_HDT                   = 18,       /*!< GPS 2 true heading log data. */
+    SBG_ECOM_LOG_GPS2_VEL                   = 16,       /*!< GNSS 2 velocity log data. */
+    SBG_ECOM_LOG_GPS2_POS                   = 17,       /*!< GNSS 2 position log data. */
+    SBG_ECOM_LOG_GPS2_HDT                   = 18,       /*!< GNSS 2 true heading log data. */
 
     SBG_ECOM_LOG_ODO_VEL                    = 19,       /*!< Provides odometer velocity */
 
@@ -107,7 +107,7 @@ typedef enum _SbgEComLog
     SBG_ECOM_LOG_DVL_BOTTOM_TRACK           = 29,       /*!< Doppler Velocity Log for bottom tracking data. */
     SBG_ECOM_LOG_DVL_WATER_TRACK            = 30,       /*!< Doppler Velocity log for water layer data. */
 
-    SBG_ECOM_LOG_GPS1_RAW                   = 31,       /*!< GPS 1 raw data for post processing. */
+    SBG_ECOM_LOG_GPS1_RAW                   = 31,       /*!< GNSS 1 raw data for post processing. */
 
     SBG_ECOM_LOG_SHIP_MOTION_HP             = 32,       /*!< Return delayed ship motion such as surge, sway, heave. */
 
@@ -115,7 +115,7 @@ typedef enum _SbgEComLog
 
     SBG_ECOM_LOG_USBL                       = 37,       /*!< Raw USBL position data for sub-sea navigation. */
 
-    SBG_ECOM_LOG_GPS2_RAW                   = 38,       /*!< GPS 2 raw data for post processing. */
+    SBG_ECOM_LOG_GPS2_RAW                   = 38,       /*!< GNSS 2 raw data for post processing. */
 
 
     SBG_ECOM_LOG_IMU_SHORT                  = 44,       /*!< Asynchronous IMU measurements output at the IMU rate and to use for Post Processing with Qinertia. */
@@ -128,8 +128,8 @@ typedef enum _SbgEComLog
 
     SBG_ECOM_LOG_RTCM_RAW                   = 49,       /*!< RTCM raw data. */
 
-    SBG_ECOM_LOG_GPS1_SAT                   = 50,       /*!< GPS 1 Satellite data. */
-    SBG_ECOM_LOG_GPS2_SAT                   = 51,       /*!< GNSS2 Satellite data. */
+    SBG_ECOM_LOG_GPS1_SAT                   = 50,       /*!< GNSS 1 Satellite data. */
+    SBG_ECOM_LOG_GPS2_SAT                   = 51,       /*!< GNSS 2 Satellite data. */
 
     SBG_ECOM_LOG_EKF_ROT_ACCEL_BODY         = 52,       /*!< INS body rotation rate and lateral acceleration (bias, earth rotation and gravity free compensated). */
     SBG_ECOM_LOG_EKF_ROT_ACCEL_NED          = 53,       /*!< INS North/East/Down rotation rate and lateral acceleration (bias, earth rotation and gravity free compensated). */
@@ -152,8 +152,12 @@ typedef enum _SbgEComLog
 
     SBG_ECOM_LOG_EKF_STATUS                 = 63,       /*!< EKF status log. */
 
-    SBG_ECOM_LOG_GPS1_DOP                   = 64,       /*!< GPS 1 dilution of precision data. */
-    SBG_ECOM_LOG_GPS2_DOP                   = 65,       /*!< GPS 2 dilution of precision data. */
+    SBG_ECOM_LOG_GPS1_DOP                   = 64,       /*!< GNSS 1 dilution of precision data. */
+    SBG_ECOM_LOG_GPS2_DOP                   = 65,       /*!< GNSS 2 dilution of precision data. */
+
+    SBG_ECOM_LOG_REST_API_ACTION            = 66,       /*!< REST API actions to keep a trace of user-triggered events. */
+
+    SBG_ECOM_LOG_EKF_WATER_DATA             = 67,       /*!< Water current estimation data. */
 
     SBG_ECOM_LOG_ECOM_NUM_MESSAGES                      /*!< Helper definition to know the number of ECom messages */
 } SbgEComLog;
@@ -233,6 +237,9 @@ typedef enum _SbgEComIdThirdParty
     SBG_ECOM_THIRD_PARTY_AT_ITINS           = 9,        /*!< Cobham Aviator UAV 200 navigation (orientation & position) data */
 
     SBG_ECOM_THIRD_PARTY_KONGSBERG_MB       = 10,       /*!< Kongsberg multi-beam binary log. */
+
+    SBG_ECOM_THIRD_PARTY_UDB10S             = 11,       /*!< UDB10S proprietary frame. */
+    SBG_ECOM_THIRD_PARTY_UDB100S            = 12,       /*!< UDB100S proprietary frame. */
 
     SBG_ECOM_LOG_THIRD_PARTY_NUM_MESSAGES               /*!< Helper definition to know the number of third party messages */
 } SbgEComIdThirdParty;

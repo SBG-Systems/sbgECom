@@ -171,10 +171,14 @@ class SbgEComHandle:
 					log = SbgEComLogVelocity()
 				case SbgEComLogId.EKF_AIR_DATA.value:
 					log = SbgEComLogEkfAirData()
+				case SbgEComLogId.EKF_WATER_DATA.value:
+					log = SbgEComLogEkfWaterData()
 				case SbgEComLogId.POSITION_1.value:
 					log = SbgEComLogPosition()
 				case SbgEComLogId.EKF_STATUS.value:
 					log = SbgEComLogEkfStatus()
+				case SbgEComLogId.REST_API_ACTION.value:
+					log = SbgEComLogRestApiAction()
 
 			if log:
 				log.read(payload)

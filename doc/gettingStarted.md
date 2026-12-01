@@ -195,10 +195,10 @@ To run the example for an ELLIPSE device communicating at 115200 bps over the de
 
 ### Magnetic Calibration (sbgInsRestApi)
 
-The [sbgInsRestApi](https://developer.sbg-systems.com/sbgInsRestApi/) provides easy access to the ELLIPSE on-board magnetic field calibration.  
+The [sbgInsRestApi](https://developer.sbg-systems.com/sbgInsRestApi/) provides easy access to the on-board magnetic field calibration for ELLIPSE and HPINS products equipped with an internal magnetometer.
 
-This guide demonstrates how to use the sbgEComApi CLI tool to interact with the [sbgInsRestApi](https://developer.sbg-systems.com/sbgInsRestApi/).  
-Alternatively, you can implement this procedure using the [SBG_ECOM_CMD_API_GET](#SBG_ECOM_CMD_API_GET) and [SBG_ECOM_CMD_API_POST](#SBG_ECOM_CMD_API_POST) sbgECom commands.
+This guide demonstrates how to use the sbgEComApi CLI tool to interact with the [sbgInsRestApi](https://developer.sbg-systems.com/sbgInsRestApi/).
+Alternatively, on ELLIPSE products, you can implement this procedure using the [SBG_ECOM_CMD_API_GET](#SBG_ECOM_CMD_API_GET) and [SBG_ECOM_CMD_API_POST](#SBG_ECOM_CMD_API_POST) sbgECom commands.
 
 In this example, we focus on a 3D on-board magnetic calibration.
 For a 2D calibration, simply change the `mode` parameter to `2d` in the payload and ensure that the device is rotated only horizontally during the magnetic field acquisition.
@@ -302,6 +302,18 @@ The new calibration will only take effect after the device has been rebooted:
 ```sh
 sbgEComApi.exe -s COM1 -r 115200 api/v1/settings/save -p
 sbgEComApi.exe -s COM1 -r 115200 api/v1/system/reboot -p
+```
+### Factory Magnetic Calibration
+
+Products with an internal magnetometer also support a separate factory calibration.
+
+> [!NOTE]
+> The factory calibration is stored independently from the device settings: it is not affected by a settings reset to default. On **High Performance INS (HPINS)** products, an updated factory calibration takes effect immediately, without requiring a reboot. On **ELLIPSE** products, a device reboot is required for an updated factory calibration to take effect.
+
+To update the factory magnetic calibration:
+
+```sh
+sbgEComApi.exe -s COM1 -r 115200 api/v1/magnetometer/calibration/factory -p -b {\"hardIronCorrection\":[0.0212,-0.0154,0.0083],\"softIronCorrection\":[1.0234,0.0071,-0.0042,0.0085,1.0198,0.0033,-0.0028,0.0064,1.0176]}
 ```
 
 ### Magnetic Calibration (Legacy)
